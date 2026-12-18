@@ -1,6 +1,7 @@
 using System.IO;
 using System.Security.Cryptography;
 using System.Text.Json;
+using Microsoft.Win32;
 using Skyglow.CursorManager.Cursors;
 using Skyglow.CursorManager.Storage;
 using Skyglow.CursorManager.Windows;
@@ -53,7 +54,11 @@ public sealed class RegisterScheme
         var version = "v1-" + id.ToString("N");
         var paths = assets.Select(a => store.AssetFile(version,a.File)).ToArray();
         if (paths.Any(p => p.Contains(','))) return new(false,"저장 경로에 쉼표가 있습니다.");
-        var entry = new Scheme(Source.User,Name,candidate.Roles.Select((r,i) => r with { Raw = paths[i] }));
+        // Windows saves even fully qualified, literal cursor paths as REG_EXPAND_SZ.
+        if (paths.Any(p => Environment.ExpandEnvironmentVariables(p) != p))
+            return new(false,"환경 변수 해석으로 저장 경로가 달라집니다.");
+        var entry = new Scheme(Source.User,Name,candidate.Roles.Select((r,i) =>
+            r with { Kind = RegistryValueKind.ExpandString, Raw = paths[i] }));
         var backup = new RegistrationBackup(Guid.NewGuid(),Name,false,null,null,paths);
         var steps = assets.Select((asset,i) => CopyStep(asset,paths[i],version)).ToList();
         bool Unchanged() => Fingerprint(reader.Read()) == approvedState;

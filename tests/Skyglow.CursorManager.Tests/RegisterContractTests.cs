@@ -1,11 +1,13 @@
 using System.IO;
 using System.Windows.Controls;
 using System.Windows.Input;
+using Microsoft.Win32;
 using Skyglow.CursorManager.Cursors;
 using Skyglow.CursorManager.Storage;
 using Skyglow.CursorManager.Tests.Fakes;
 using Skyglow.CursorManager.ViewModels;
 using Skyglow.CursorManager.Views;
+using Skyglow.CursorManager.Windows;
 
 namespace Skyglow.CursorManager.Tests;
 
@@ -35,6 +37,13 @@ public sealed class RegisterContractTests : IDisposable
         var added = Assert.Single(vm.List);
         Assert.Equal(dialog.Name,added.Name);
         Assert.All(added.Roles, role => Assert.True(File.Exists(role.Raw)));
+        Assert.All(added.Roles, role => Assert.Equal(RegistryValueKind.ExpandString,role.Kind));
+        var paths = added.Roles.Select(r => r.Raw!).ToArray();
+        Assert.All(paths, path => Assert.True(Path.IsPathFullyQualified(path)));
+        var raw = string.Join(",",paths);
+        var reread = CursorReader.ParseScheme(Source.User,added.Name,added.Roles[0].Kind!.Value,raw);
+        Assert.Equal(added.Roles,reread.Roles);
+        Assert.True(CursorCatalog.Load().Candidate(pulse).SameRoles(reread));
         Assert.Same(active,fake.State.Active);
         Assert.Equal(1,fake.Writes);
         Assert.Equal("등록됨",vm.Registration);
@@ -43,6 +52,28 @@ public sealed class RegisterContractTests : IDisposable
         Assert.Equal(pulse,vm.Pulse);
         Assert.False(vm.Review(store).CanConfirm);
         Assert.Null(new JournalStore(store).Read().Pending);
+    }
+
+    [Fact]
+    public void BothStoredStringKindsPreservePathsAndFileIdentity()
+    {
+        var candidate = CursorCatalog.Load().Candidate(false);
+        Directory.CreateDirectory(store.Root);
+        var paths = candidate.Roles.Select(r =>
+        {
+            var path = Path.Combine(store.Root,r.Raw!);
+            File.Copy(Path.Combine(CursorCatalog.Directory,r.Raw!),path);
+            return path;
+        }).ToArray();
+        var plain = CursorReader.ParseScheme(Source.User,candidate.Name,RegistryValueKind.String,string.Join(",",paths));
+        var variable = paths.Select(p => Path.Combine("%TEMP%",Path.GetRelativePath(Path.GetTempPath(),p))).ToArray();
+        var expanded = CursorReader.ParseScheme(Source.User,candidate.Name,RegistryValueKind.ExpandString,string.Join(",",variable));
+        Assert.Equal(paths,plain.Roles.Select(r => r.Raw));
+        Assert.Equal(variable,expanded.Roles.Select(r => r.Raw));
+        Assert.True(candidate.SameRoles(plain));
+        Assert.True(candidate.SameRoles(expanded));
+        Assert.Throws<InvalidDataException>(() => CursorReader.ParseScheme(Source.User,candidate.Name,
+            RegistryValueKind.String,string.Join(",",paths) + ",extra"));
     }
 
     [Fact]
@@ -60,7 +91,7 @@ public sealed class RegisterContractTests : IDisposable
     {
         var original = CursorCatalog.Load().Candidate(false);
         var existing = new Scheme(Source.User,original.Name.ToUpperInvariant(),
-            original.Roles.Select(r => r with { Raw = "elsewhere/" + r.Raw }));
+            original.Roles.Select(r => r with { Kind = RegistryValueKind.String, Raw = "elsewhere/" + r.Raw }));
         fake.State = fake.State with { Registered = [existing] };
         using var vm = new BrowseViewModel(fake);
         await vm.RefreshAsync();

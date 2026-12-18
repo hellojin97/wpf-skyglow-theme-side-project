@@ -53,13 +53,7 @@ public sealed class CursorReader : ICursorSettings
                 try
                 {
                     if (key.GetValue(name,null,Raw) is not string raw) throw new InvalidDataException();
-                    var parts = raw.Split(',');
-                    // Windows also supplies a display resource after its seventeen path slots.
-                    bool localized = origin == Source.System && parts.Length == 19 &&
-                        parts[17].EndsWith(".cpl",StringComparison.OrdinalIgnoreCase) && int.TryParse(parts[18],out _);
-                    if (parts.Length != 17 && !localized) throw new InvalidDataException();
-                    var kind = key.GetValueKind(name);
-                    var scheme = new Scheme(origin,name,RoleBinding.Keys.Select((r,i) => Bind(r,kind,parts[i])));
+                    var scheme = ParseScheme(origin,name,key.GetValueKind(name),raw);
                     list.Add(scheme);
                     if (scheme.Error != null) warnings.Add($"{name} · {scheme.Error}");
                 }
@@ -71,6 +65,18 @@ public sealed class CursorReader : ICursorSettings
             }
         }
         catch (Exception e) when (ReadFailure(e)) { warnings.Add("구성표 목록 일부 조회 실패"); }
+    }
+
+    public static Scheme ParseScheme(Source origin,string name,RegistryValueKind kind,string raw)
+    {
+        if (kind is not (RegistryValueKind.String or RegistryValueKind.ExpandString))
+            throw new InvalidDataException();
+        var parts = raw.Split(',');
+        // Windows also supplies a display resource after its seventeen path slots.
+        bool localized = origin == Source.System && parts.Length == 19 &&
+            parts[17].EndsWith(".cpl",StringComparison.OrdinalIgnoreCase) && int.TryParse(parts[18],out _);
+        if (parts.Length != 17 && !localized) throw new InvalidDataException();
+        return new Scheme(origin,name,RoleBinding.Keys.Select((r,i) => Bind(r,kind,parts[i])));
     }
 
     private static bool ReadFailure(Exception e) => e is IOException or InvalidDataException

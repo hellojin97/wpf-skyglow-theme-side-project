@@ -9,6 +9,9 @@ internal sealed class RecoveryService(ICursorSettings reader, UserStore store, O
 {
     private readonly SnapshotStore snapshots = new(store);
     private readonly PendingOperation pending = review.Pending!;
+    public bool CanResolve => pending.Kind == "Register"
+        ? reader is ICursorRegistration
+        : !store.IsLive && reader is ICursorChanges;
 
     private IEnumerable<ChangeItem> Targets => pending.Items.Where(i =>
         i.Status is Progress.Writing or Progress.Verified or Progress.Unresolved);
@@ -35,10 +38,10 @@ internal sealed class RecoveryService(ICursorSettings reader, UserStore store, O
 
     public ChangeResult Resolve(bool keep, string approvedDiff)
     {
-        if (store.IsLive || reader is not ICursorChanges writer) return new(false,"읽기 전용");
+        if (!CanResolve) return new(false,"읽기 전용");
         var journal = new JournalStore(store);
         var cleanup = new CopyCleanup(store,reader);
-        using var lease = journal.Acquire();
+        using var lease = pending.Kind == "Register" ? journal.AcquireRegistration() : journal.Acquire();
         var state = journal.Inspect();
         bool Unchanged() => RegisterScheme.Fingerprint(reader.Read()) == RegisterScheme.Fingerprint(current);
         if (state.Generation != review.Generation || state.Pending?.Id != pending.Id ||
@@ -52,18 +55,19 @@ internal sealed class RecoveryService(ICursorSettings reader, UserStore store, O
             return cleanup.AfterSuccess("현재 설정을 유지했습니다.");
         }
 
+        if (pending.Backup is { } registration)
+        {
+            UndoRegistration(registration,(ICursorRegistration)reader);
+            journal.Save(state with { Pending = null });
+            return cleanup.AfterSuccess("등록 전 상태로 복구했습니다.");
+        }
+
+        if (store.IsLive || reader is not ICursorChanges writer) return new(false,"적용 및 복원 잠금");
         var backup = snapshots.Capture(current.Active);
         state = journal.Save(state with { Pending = pending with { RecoveryId = backup.Id } });
         if (!Unchanged() || Describe() != approvedDiff)
             return new(false,"백업 도중 변경되었습니다. 다시 확인해 주세요.");
         SnapshotStore.VerifySources(backup);
-
-        if (pending.Backup is { } registration)
-        {
-            UndoRegistration(registration,writer);
-            journal.Save(state with { Pending = null });
-            return cleanup.AfterSuccess("등록 전 상태로 복구했습니다.");
-        }
 
         var desired = Desired();
         var attempted = new Stack<(RoleBinding Old,RoleBinding Next)>();
@@ -113,7 +117,7 @@ internal sealed class RecoveryService(ICursorSettings reader, UserStore store, O
         }
     }
 
-    private void UndoRegistration(RegistrationBackup backup,ICursorChanges writer)
+    private void UndoRegistration(RegistrationBackup backup,ICursorRegistration writer)
     {
         var version = "v1-" + pending.Id.ToString("N");
         var files = backup.NewFiles;
@@ -133,9 +137,7 @@ internal sealed class RecoveryService(ICursorSettings reader, UserStore store, O
             var item = pending.Items[i];
             if (!Targets.Contains(item) || !File.Exists(files[i])) continue;
             var path = store.AssetFile(version,Path.GetFileName(files[i]));
-            var state = reader.Read();
-            if (path != files[i] || state.Warning != null || state.Registered.Append(state.Active)
-                .Any(s => s.Error != null || s.Roles.Any(r => string.Equals(r.Raw,path,StringComparison.OrdinalIgnoreCase))))
+            if (path != files[i] || RegisterScheme.MayBeInUse(reader.Read(),path))
                 throw new IOException("참조 파일 보존");
             SnapshotStore.Verify(path,item.Expected,item.Key);
             File.Delete(path);

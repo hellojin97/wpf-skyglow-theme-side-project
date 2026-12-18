@@ -20,6 +20,7 @@ internal sealed class CopyCleanup(UserStore store, ICursorSettings reader)
 
     public ChangeResult AfterSuccess(string message)
     {
+        if (store.IsLive) return new(true,message);
         // Called with the account lease held, strictly after the completion record is committed.
         bool incomplete = false;
         try
@@ -27,7 +28,7 @@ internal sealed class CopyCleanup(UserStore store, ICursorSettings reader)
             var directory = Path.GetDirectoryName(store.Copy(new string('0',64),"cur"))!;
             if (!Directory.Exists(directory)) return new(true,message);
             var state = new JournalStore(store).Read();
-            if (state.Pending != null || store.IsLive) throw new InvalidOperationException();
+            if (state.Pending != null) throw new InvalidOperationException();
             var retained = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var snapshots = new SnapshotStore(store);
             foreach (var id in new[] { state.FirstId,state.PreviousId }.OfType<Guid>().Distinct())

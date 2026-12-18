@@ -131,8 +131,8 @@ description: "Skyglow Cursor Manager MVP 구현 작업"
 
 대역 시험과 Windows 저장 형식 확인을 통과하기 전에는 실제 쓰기 경로를 열지 않음
 
-- [ ] T050 `src/Skyglow.CursorManager/Windows/SchemeRegistration.cs`에서 사용자 항목 하나만 등록하고 실패 시 이번 작업만 정리하도록 구현한 뒤 `src/Skyglow.CursorManager/App.xaml.cs`에 등록만 연결하고 적용ㆍ복원은 잠금 상태로 유지함
-- [ ] T051 `specs/001-cursor-manager/quickstart.md`에서 승인된 격리 계정에서 적용ㆍ복원 잠금과 각 후보 단독 등록ㆍ기존 항목 및 활성 커서 보존ㆍ등록 실패 복구ㆍ원복을 확인함(SC-003)
+- [X] T050 `src/Skyglow.CursorManager/Windows/SchemeRegistration.cs`에서 사용자 항목 하나만 등록하고 실패 시 이번 작업만 정리하도록 구현한 뒤 `src/Skyglow.CursorManager/App.xaml.cs`에 등록만 연결하고 적용ㆍ복원은 잠금 상태로 유지함
+- [X] T051 `specs/001-cursor-manager/quickstart.md`에서 승인된 격리 계정에서 적용ㆍ복원 잠금과 각 후보 단독 등록ㆍ기존 항목 및 활성 커서 보존ㆍ등록 실패 복구ㆍ원복을 확인함(SC-003)
 - [ ] T052 `src/Skyglow.CursorManager/Windows/ActiveCursorSettings.cs`에서 T051 통과 후 활성 값 쓰기ㆍSPI_SETCURSORS 호출ㆍ17개 재조회ㆍ외부 변경을 보호하는 롤백과 다시 읽기를 구현함
 - [ ] T053 `src/Skyglow.CursorManager/App.xaml.cs`에서 기존 등록 경로에 적용ㆍ복원 어댑터를 추가 연결하고 시작 시 미완료 감지와 종료 시 자원 해제를 확인함
 - [ ] T054 `specs/001-cursor-manager/quickstart.md`에서 승인된 격리 환경에서 34개 조합의 설정을 자동 대조하고 Windows 실제 동작을 역할별로 수동 확인하며 취소ㆍ사본 복원ㆍ종료 후 유지ㆍ원복 결과를 기록함(SC-001~006)

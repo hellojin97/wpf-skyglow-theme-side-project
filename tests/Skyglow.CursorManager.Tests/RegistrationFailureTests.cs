@@ -54,6 +54,24 @@ public sealed class RegistrationFailureTests : IDisposable
     }
 
     [Fact]
+    public async Task RollbackKeepsNewFileReferencedByAnExpandedPath()
+    {
+        var dialog = await Review();
+        string? referenced = null;
+        fake.AfterRegister = () =>
+        {
+            referenced = fake.State.Registered.Single().Roles[0].Raw!;
+            var raw = Path.Combine("%TEMP%",Path.GetRelativePath(Path.GetTempPath(),referenced));
+            fake.ExternalChange("Arrow",raw);
+        };
+        await dialog.ConfirmAsync();
+        Assert.False(dialog.Succeeded);
+        Assert.Empty(fake.State.Registered);
+        Assert.True(File.Exists(referenced));
+        Assert.NotNull(new JournalStore(store).Read().Pending);
+    }
+
+    [Fact]
     public async Task ExternalReplacementDuringRollbackIsNeverRemoved()
     {
         var dialog = await Review();

@@ -83,7 +83,7 @@ public sealed class RegisterContractTests : IDisposable
         await vm.RefreshAsync();
         Assert.Throws<InvalidOperationException>(() => vm.Review(UserStore.Current));
         Assert.Equal(0,fake.Writes);
-        Assert.False(App.CanWrite);
+        Assert.False(App.CanChangeActive);
     }
 
     [Fact]

@@ -50,7 +50,7 @@ public sealed class RestoreViewModel
         if (!Options.Contains(choice)) throw new InvalidOperationException();
         return new("복원",choice.Label,choice.Blocked == null,choice.Execute,() => Task.CompletedTask,
             "활성 이름과 역할별 지정 상태를 복원합니다. 등록 목록은 유지하고 현재 설정은 새 직전 시점으로 보관합니다.",
-            "현재 커서 파일을 이 계정에 백업합니다. 실패하면 앱이 바꾼 값만 되돌립니다. 원본은 덮어쓰지 않습니다.",
+            "현재 커서 파일을 이 계정에 백업합니다. 실패하면 앱이 바꾼 값만 되돌립니다. 원본은 덮어쓰지 않습니다." + CopyCleanup.Notice,
             choice.Blocked ?? choice.Difference);
     }
 }

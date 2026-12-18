@@ -15,6 +15,11 @@ public sealed class JournalStore(UserStore store)
     public FileStream Acquire()
     {
         if (store.IsLive) throw new UnauthorizedAccessException("실제 쓰기 잠금");
+        return AcquireRegistration();
+    }
+
+    internal FileStream AcquireRegistration()
+    {
         Directory.CreateDirectory(store.Root);
         return lease = new FileStream(store.JournalFile("operation.lock"),
             FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
@@ -103,6 +108,8 @@ public sealed class JournalStore(UserStore store)
     public OperationJournal Save(OperationJournal state)
     {
         if (lease == null || !lease.CanWrite) throw new InvalidOperationException("작업 잠금 필요");
+        if (store.IsLive && state.Pending is { Kind: not "Register" })
+            throw new UnauthorizedAccessException("등록만 허용됩니다.");
         Validate(state);
         if (Read().Generation != state.Generation) throw new IOException("기록 세대 변경");
         var next = state with { Generation = checked(state.Generation + 1) };

@@ -11,7 +11,8 @@ internal sealed class ChangeCoordinator(JournalStore journal, CopyCleanup cleanu
 {
     public ChangeResult Run(PendingOperation operation, Func<bool> approved, ChangeStep[] steps)
     {
-        using var lease = journal.Acquire();
+        if (operation.Kind != "Register") throw new InvalidOperationException();
+        using var lease = journal.AcquireRegistration();
         var state = journal.Read();
         if (state.Pending != null) return new(false,"미완료 작업이 있어 등록할 수 없습니다.");
         if (!approved()) return new(false,"설정이 변경되었습니다. 다시 읽고 확인해 주세요.");

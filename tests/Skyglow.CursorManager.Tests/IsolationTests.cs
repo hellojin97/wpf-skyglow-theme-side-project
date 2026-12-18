@@ -24,12 +24,23 @@ public class IsolationTests
     public void FakeCannotAccessLiveSettings()
     {
         var fake = new FakeCursorSettings();
-        Assert.False(App.CanWrite);
+        Assert.False(App.CanChangeActive);
         Assert.Throws<InvalidOperationException>(() => App.Connect(fake, UserStore.Current));
         Assert.Throws<InvalidOperationException>(() => App.Connect(new CursorReader(), UserStore.ForTest("test")));
         fake.FailAt = "Arrow";
         Assert.Throws<IOException>(() => fake.Change("Arrow","x"));
         fake.ExternalChange("Wait","updated");
         Assert.Equal("updated",fake.Read().Active.Roles[3].Raw);
+    }
+
+    [Fact]
+    public void WindowsRegistrationCannotApplyRestoreOrUseTestStorage()
+    {
+        var settings = App.WindowsSettings();
+        Assert.IsAssignableFrom<ICursorRegistration>(settings);
+        Assert.False(settings is ICursorChanges);
+        Assert.Same(settings,App.Connect(settings,UserStore.Current));
+        Assert.Throws<InvalidOperationException>(() => App.Connect(settings,UserStore.ForTest("isolated")));
+        Assert.Throws<UnauthorizedAccessException>(() => new JournalStore(UserStore.Current).Acquire());
     }
 }

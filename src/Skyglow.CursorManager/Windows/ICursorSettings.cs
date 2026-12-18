@@ -9,11 +9,15 @@ public interface ICursorSettings
     CursorState Read();
 }
 
-// Only the test double implements this interface during the read-only milestone.
-public interface ICursorChanges
+public interface ICursorRegistration
 {
     void Register(Scheme scheme);
     void RemoveIfUnchanged(Scheme expected);
+}
+
+// Active settings remain exclusive to the isolated test double.
+public interface ICursorChanges : ICursorRegistration
+{
     void Replace(RoleBinding expected, RoleBinding next);
     void Reload();
 }

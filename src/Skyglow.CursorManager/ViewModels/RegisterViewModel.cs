@@ -6,7 +6,8 @@ namespace Skyglow.CursorManager.ViewModels;
 public sealed class RegisterViewModel(RegisterScheme registration, Func<Task> refresh)
     : ChangeConfirmation("등록",registration.Name,registration.Allowed,registration.Execute,refresh,
         "선택한 구성표의 17개 역할만 등록합니다. 현재 커서와 다른 구성표는 그대로 유지됩니다.",
-        "사용자 전용 폴더에 커서 파일 17개를 복사합니다. 실패하면 이번에 추가한 항목과 사용하지 않는 새 사본만 정리합니다.",
+        "사용자 전용 폴더에 커서 파일 17개를 복사합니다. 실패하면 이번에 추가한 항목과 사용하지 않는 새 사본만 정리합니다." +
+            (registration.IsLive ? "" : Storage.CopyCleanup.Notice),
         registration.Status switch
     {
         "등록됨" => "등록됨 · 같은 내용의 구성표가 있어 추가할 필요가 없습니다.",
@@ -25,7 +26,7 @@ public class ChangeConfirmation(string action,string name,bool allowed,Func<Chan
     public string Title => $"커서 구성표 {action}";
     public string Name => name;
     public string Impact => impact;
-    public string Backup => backup + Storage.CopyCleanup.Notice;
+    public string Backup => backup;
     public bool Busy { get; private set; }
     public bool Attempted { get; private set; }
     public bool Succeeded { get; private set; }

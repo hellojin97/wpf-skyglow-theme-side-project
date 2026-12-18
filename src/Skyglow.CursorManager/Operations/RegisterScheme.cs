@@ -18,7 +18,8 @@ public sealed class RegisterScheme
     private readonly Guid id = Guid.NewGuid();
     public string Name => candidate.Name;
     public string Status { get; }
-    public bool Allowed => Status == "미등록" && !store.IsLive && reader is ICursorChanges;
+    public bool Allowed => Status == "미등록" && reader is ICursorRegistration;
+    public bool IsLive => store.IsLive;
 
     public static string Describe(CursorState state, Scheme candidate)
     {
@@ -50,7 +51,7 @@ public sealed class RegisterScheme
 
     public ChangeResult Execute()
     {
-        if (!Allowed || reader is not ICursorChanges changes) return new(false,"등록할 수 없습니다.");
+        if (!Allowed || reader is not ICursorRegistration changes) return new(false,"등록할 수 없습니다.");
         var version = "v1-" + id.ToString("N");
         var paths = assets.Select(a => store.AssetFile(version,a.File)).ToArray();
         if (paths.Any(p => p.Contains(','))) return new(false,"저장 경로에 쉼표가 있습니다.");
@@ -97,6 +98,23 @@ public sealed class RegisterScheme
     private static bool Exact(Scheme actual,Scheme expected) =>
         actual.Origin == expected.Origin && actual.Error == null && actual.Roles.SequenceEqual(expected.Roles);
 
+    internal static bool MayBeInUse(CursorState state,string path)
+    {
+        if (state.Warning != null) return true;
+        foreach (var scheme in state.Registered.Append(state.Active))
+        {
+            if (scheme.Error != null) return true;
+            foreach (var role in scheme.Roles)
+            {
+                if (string.IsNullOrEmpty(role.Raw)) continue;
+                var expanded = Environment.ExpandEnvironmentVariables(role.Raw);
+                if (!Path.IsPathFullyQualified(expanded) ||
+                    string.Equals(Path.GetFullPath(expanded),path,StringComparison.OrdinalIgnoreCase)) return true;
+            }
+        }
+        return false;
+    }
+
     private ChangeStep CopyStep(CursorAsset asset,string path,string version)
     {
         bool created = false;
@@ -119,12 +137,11 @@ public sealed class RegisterScheme
         void Undo()
         {
             if (!created || !File.Exists(path)) return;
-            var state = reader.Read();
-            if (state.Warning != null || state.Registered.Append(state.Active)
-                .Any(s => s.Error != null || s.Roles.Any(r => string.Equals(r.Raw,path,StringComparison.OrdinalIgnoreCase)))
-                || !Matches()) throw new IOException("보존 대상 파일");
+            if (MayBeInUse(reader.Read(),path) || !Matches()) throw new IOException("보존 대상 파일");
             File.Delete(path);
             if (File.Exists(path)) throw new IOException("사본 복구 실패");
+            var directory = store.Asset(version);
+            if (!Directory.EnumerateFileSystemEntries(directory).Any()) Directory.Delete(directory,false);
         }
         return new(new ChangeItem(asset.File,asset.Sha256),Copy,Matches,Undo);
     }

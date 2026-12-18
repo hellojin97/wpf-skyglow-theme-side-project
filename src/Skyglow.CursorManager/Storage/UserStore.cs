@@ -1,0 +1,62 @@
+using System.IO;
+using System.Security.Principal;
+
+namespace Skyglow.CursorManager.Storage;
+
+public sealed class UserStore
+{
+    private readonly string root;
+    private readonly string owner;
+    public bool IsLive { get; }
+
+    private static string Account()
+    {
+        using var user = WindowsIdentity.GetCurrent();
+        return user.User?.Value ?? throw new UnauthorizedAccessException();
+    }
+
+    private UserStore(string location, bool live)
+    {
+        owner = Account();
+        IsLive = live;
+        root = Path.GetFullPath(location);
+    }
+
+    public static UserStore Current => new(Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData,
+            Environment.SpecialFolderOption.DoNotVerify), "Skyglow", "CursorManager"), true);
+
+    public static UserStore ForTest(string name) =>
+        new(Path.Combine(Path.GetTempPath(), "Skyglow.Tests", Account(), Segment(name)), false);
+
+    private static string Segment(string value) =>
+        value.Length > 0 && value.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_')
+            ? value : throw new ArgumentException("잘못된 저장 이름");
+
+    public string Asset(string version) => Resolve("assets", Segment(version));
+    public string Copy(string hash, string extension)
+    {
+        if (hash.Length != 64 || !hash.All(Uri.IsHexDigit) || extension is not ("cur" or "ani"))
+            throw new ArgumentException("잘못된 커서 참조");
+        return Resolve("copies", hash + "." + extension);
+    }
+
+    private string Resolve(string folder, string file)
+    {
+        if (owner != Account()) throw new UnauthorizedAccessException();
+        var path = Path.GetFullPath(Path.Combine(root, folder, file));
+        if (!path.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            throw new UnauthorizedAccessException();
+        for (string? part = path; part != null; part = Path.GetDirectoryName(part))
+        {
+            try
+            {
+                if ((File.GetAttributes(part) & FileAttributes.ReparsePoint) != 0)
+                    throw new UnauthorizedAccessException("연결된 경로는 사용할 수 없습니다.");
+            }
+            catch (FileNotFoundException) { }
+            catch (DirectoryNotFoundException) { }
+        }
+        return path;
+    }
+}

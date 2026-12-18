@@ -3,28 +3,31 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="{Binding Title}" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
     Width="510" MinWidth="400" MinHeight="300" MaxHeight="640" SizeToContent="Height"
-    Background="#F3F5FA" Foreground="#172749" FontFamily="Segoe UI, Malgun Gothic"
+    Background="{DynamicResource Page}" Foreground="{DynamicResource Ink}" FontFamily="Segoe UI, Malgun Gothic"
     FontSize="14">
     <Window.Resources>
-        <Style TargetType="TextBlock">
-            <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="LineHeight" Value="22"/>
-        </Style>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Skyglow.CursorManager;component/Views/Accessibility.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style TargetType="TextBlock">
+                <Setter Property="TextWrapping" Value="Wrap"/>
+                <Setter Property="LineHeight" Value="22"/>
+            </Style>
+        </ResourceDictionary>
     </Window.Resources>
     <DockPanel Margin="24">
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button x:Name="CancelAction" IsCancel="True" Content="{Binding CloseLabel}" Width="94" Height="36"/>
-            <Button x:Name="Approve" Content="{Binding ActionLabel}" IsEnabled="{Binding CanConfirm, FallbackValue=False}" Width="94" Height="36"
+            <Button x:Name="CancelAction" IsCancel="True" Content="{Binding CloseLabel}" MinWidth="94" MinHeight="36"/>
+            <Button x:Name="Approve" Content="{Binding ActionLabel}" IsEnabled="{Binding CanConfirm, FallbackValue=False}" MinWidth="94" MinHeight="36"
                     Margin="8,0,0,0" Background="#2356D3" Foreground="White"/>
         </StackPanel>
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="0,0,8,0">
-                <TextBlock Text="{Binding Title}" Foreground="#2356D3" FontWeight="SemiBold"/>
+                <TextBlock Text="{Binding Title}" Foreground="{DynamicResource Accent}" FontWeight="SemiBold"/>
                 <TextBlock Text="{Binding Name}" FontSize="18" FontWeight="Bold" LineHeight="34" Margin="0,4,0,12"/>
-                <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <TextBlock Text="{Binding Message}" AutomationProperties.LiveSetting="Polite" FontWeight="SemiBold"/>
-                </ScrollViewer>
-                <Border Background="White" CornerRadius="12" Padding="18" Margin="0,18">
+                <TextBlock Text="{Binding Message,NotifyOnTargetUpdated=True}" AutomationProperties.LiveSetting="Polite" FontWeight="SemiBold"/>
+                <Border Background="{DynamicResource Surface}" CornerRadius="12" Padding="18" Margin="0,18">
                     <StackPanel>
                         <TextBlock Text="변경 범위" FontWeight="Bold"/>
                         <TextBlock Text="{Binding Impact}" Margin="0,4,0,12"/>

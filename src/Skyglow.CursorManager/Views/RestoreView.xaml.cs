@@ -10,6 +10,7 @@ public partial class RestoreView : Window
     public RestoreView(RestoreViewModel model)
     {
         InitializeComponent();
+        Accessibility.Connect(this);
         DataContext = model;
         FocusManager.SetFocusedElement(this,CancelAction);
         Empty.Visibility = model.Options.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -25,7 +26,7 @@ public partial class RestoreView : Window
             var confirm = model.Review(choice);
             new ConfirmChange(confirm) { Owner = this }.ShowDialog();
             if (confirm.Attempted) Close();
-            else Review.Focus();
+            else Accessibility.ReturnFocus(this,Review);
         };
     }
 }

@@ -1,0 +1,102 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Page" Color="#F3F5FA"/>
+    <SolidColorBrush x:Key="Surface" Color="White"/>
+    <SolidColorBrush x:Key="Ink" Color="#162137"/>
+    <SolidColorBrush x:Key="Muted" Color="#52627A"/>
+    <SolidColorBrush x:Key="Accent" Color="#214EB3"/>
+    <SolidColorBrush x:Key="ErrorInk" Color="#A13223"/>
+    <SolidColorBrush x:Key="Edge" Color="#77849A"/>
+    <!-- Static states avoid transitions even when Windows motion preferences change. -->
+    <Style x:Key="Action" TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource Surface}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+        <Setter Property="Padding" Value="12,7"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Ring" BorderThickness="2" CornerRadius="10" Background="{TemplateBinding Background}">
+                        <Border x:Name="Box" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource Edge}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Box" Property="Opacity" Value="0.75"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Ring" Property="BorderBrush" Value="#071332"/>
+                            <Setter TargetName="Box" Property="BorderBrush" Value="White"/>
+                            <Setter TargetName="Box" Property="Background" Value="#174ABB"/>
+                            <Setter Property="Foreground" Value="White"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.62"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="Button" BasedOn="{StaticResource Action}"/>
+    <Style TargetType="ListBox">
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+        <Setter Property="KeyboardNavigation.TabNavigation" Value="Once"/>
+        <Setter Property="KeyboardNavigation.DirectionalNavigation" Value="Contained"/>
+    </Style>
+    <Style x:Key="Option" TargetType="ListBoxItem">
+        <Setter Property="Background" Value="{DynamicResource Surface}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+        <Setter Property="AutomationProperties.Name" Value="{Binding Label}"/>
+        <Setter Property="Margin" Value="2"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Border x:Name="Frame" Background="{TemplateBinding Background}" CornerRadius="11" BorderThickness="2">
+                        <Border x:Name="Inside" BorderThickness="1" CornerRadius="9">
+                            <Grid>
+                                <ContentPresenter/>
+                                <TextBlock x:Name="Mark" Text="✓" FontWeight="Bold" Foreground="White" Background="#174ABB"
+                                           Padding="3,0" HorizontalAlignment="Left" VerticalAlignment="Top" Visibility="Hidden"/>
+                            </Grid>
+                        </Border>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Edge}"/>
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Mark" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="Frame" Property="BorderBrush" Value="#4286FF"/>
+                            <Setter Property="AutomationProperties.ItemStatus" Value="선택됨"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Frame" Property="BorderBrush" Value="#0A47C2"/>
+                            <Setter TargetName="Inside" Property="BorderBrush" Value="White"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="ListBoxItem" BasedOn="{StaticResource Option}"/>
+    <Style x:Key="Role" TargetType="ListBoxItem" BasedOn="{StaticResource Option}">
+        <Setter Property="AutomationProperties.Name" Value="{Binding Title}"/>
+        <Setter Property="AutomationProperties.HelpText" Value="{Binding Caption}"/>
+    </Style>
+    <Style x:Key="Registered" TargetType="ListBoxItem" BasedOn="{StaticResource Option}">
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Background" Value="#203250"/>
+        <Setter Property="AutomationProperties.HelpText" Value="{Binding Error}"/>
+    </Style>
+</ResourceDictionary>

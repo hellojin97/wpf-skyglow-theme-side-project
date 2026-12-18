@@ -8,6 +8,7 @@ public partial class ConfirmChange : Window
     public ConfirmChange(ChangeConfirmation model)
     {
         InitializeComponent();
+        Accessibility.Connect(this);
         DataContext = model;
         System.Windows.Input.FocusManager.SetFocusedElement(this,CancelAction);
         Loaded += (_,_) => CancelAction.Focus();

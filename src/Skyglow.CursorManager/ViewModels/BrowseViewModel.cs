@@ -20,6 +20,13 @@ public sealed class CursorTile(CursorAsset asset, string title, IReadOnlyList<Bi
     public BitmapSource? Image => frames.Count == 0 ? null : frames[index];
     public bool Animated => frames.Count > 1;
 
+    internal void ReplaceFrames(IReadOnlyList<BitmapSource> next)
+    {
+        frames = next;
+        if (index >= frames.Count) index = 0;
+        PropertyChanged?.Invoke(this,new(null));
+    }
+
     public void Advance(long ms)
     {
         if (!Animated) return;
@@ -45,6 +52,16 @@ public sealed class BrowseViewModel(ICursorSettings reader, bool reducedMotion =
     private CancellationTokenSource? pending;
     private bool disposed;
     private bool paused = reducedMotion;
+    private bool reduceMotion = reducedMotion;
+
+    internal void SetReducedMotion(bool enabled)
+    {
+        reduceMotion = enabled;
+        if (!enabled) return;
+        paused = true;
+        clock.Stop();
+        Notify();
+    }
     private int pixels = 32;
     private string? previewWarning;
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -57,7 +74,7 @@ public sealed class BrowseViewModel(ICursorSettings reader, bool reducedMotion =
     public bool CanPlay => Tiles.Any(t => t.Animated);
     public IReadOnlyList<CursorTile> Tiles { get; private set; } = [];
     public CursorTile? Pointer => Tiles.FirstOrDefault();
-    public IEnumerable<CursorTile> OtherRoles => Tiles.Skip(1);
+    public IReadOnlyList<CursorTile> OtherRoles { get; private set; } = [];
     public IReadOnlyList<Scheme> List => state?.Registered ?? [];
     public string? Warning => previewWarning == null ? state?.Warning :
         state?.Warning == null ? previewWarning : $"{previewWarning} / {state.Warning}";
@@ -144,7 +161,22 @@ public sealed class BrowseViewModel(ICursorSettings reader, bool reducedMotion =
         int next = scale <= 1 ? 32 : scale <= 1.5 ? 48 : 64;
         if (next == pixels) return Task.CompletedTask;
         pixels = next;
-        return LoadAsync(Pulse,false);
+        return Busy || Tiles.Count == 0 ? LoadAsync(Pulse,false) : ResizeAsync(Tiles,next);
+    }
+
+    private async Task ResizeAsync(IReadOnlyList<CursorTile> original,int size)
+    {
+        // Preserve item containers, keyboard focus and playback while replacing only pixels.
+        try
+        {
+            var frames = await Task.Run(() => original.Select(t => PreviewRenderer.Render(t.Asset,size)).ToArray());
+            if (disposed || original != Tiles || pixels != size) return;
+            for (int i=0;i<original.Count;i++) original[i].ReplaceFrames(frames[i]);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException or Win32Exception)
+        {
+            if (!disposed && original == Tiles && pixels == size) await LoadAsync(Pulse,false);
+        }
     }
 
     private async Task LoadAsync(bool pulse, bool read)
@@ -160,6 +192,8 @@ public sealed class BrowseViewModel(ICursorSettings reader, bool reducedMotion =
         candidate = null;
         previewWarning = null;
         Tiles = [];
+        OtherRoles = [];
+        if (reduceMotion) paused = true;
         clock.Reset();
         Notify();
         try
@@ -195,6 +229,7 @@ public sealed class BrowseViewModel(ICursorSettings reader, bool reducedMotion =
             token.ThrowIfCancellationRequested();
             candidate = result.Candidate;
             Tiles = result.Tiles;
+            OtherRoles = result.Tiles[1..];
             var broken = Tiles.Where(t => t.Image == null).Select(t => t.Title).ToArray();
             if (broken.Length > 0) previewWarning = "원본 확인 필요 · " + string.Join(", ",broken);
             if (!paused && CanPlay) clock.Start();
@@ -239,5 +274,6 @@ public sealed class BrowseViewModel(ICursorSettings reader, bool reducedMotion =
         pending?.Cancel();
         clock.Stop();
         Tiles = [];
+        OtherRoles = [];
     }
 }

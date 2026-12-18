@@ -9,6 +9,7 @@ public partial class RecoveryView : Window
     public RecoveryView(ApplyViewModel model)
     {
         InitializeComponent();
+        Accessibility.Connect(this);
         DataContext = model;
         FocusManager.SetFocusedElement(this,CancelAction);
         Loaded += (_,_) => CancelAction.Focus();

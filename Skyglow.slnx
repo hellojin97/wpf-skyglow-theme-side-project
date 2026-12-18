@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Skyglow.CursorManager/Skyglow.CursorManager.csproj" />
+  <Project Path="tests/Skyglow.CursorManager.Tests/Skyglow.CursorManager.Tests.csproj" />
+</Solution>

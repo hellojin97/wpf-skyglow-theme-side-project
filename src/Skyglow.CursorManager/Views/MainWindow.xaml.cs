@@ -1,0 +1,51 @@
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Threading;
+using Skyglow.CursorManager.ViewModels;
+
+namespace Skyglow.CursorManager.Views;
+
+public partial class MainWindow : Window
+{
+    private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMilliseconds(16) };
+    private readonly BrowseViewModel vm;
+
+    public MainWindow(BrowseViewModel model)
+    {
+        InitializeComponent();
+        vm = model;
+        DataContext = vm;
+        timer.Tick += (_,_) => vm.Tick();
+        vm.PropertyChanged += (_,_) => UpdateControls();
+        Loaded += async (_,_) =>
+        {
+            await vm.SetScaleAsync(VisualTreeHelper.GetDpi(this).DpiScaleX);
+            if (vm.Tiles.Count == 0) await vm.RefreshAsync();
+        };
+        DpiChanged += async (_,e) => await vm.SetScaleAsync(e.NewDpi.DpiScaleX);
+        Classic.Click += async (_,_) => await vm.SelectAsync(false);
+        Pulse.Click += async (_,_) => await vm.SelectAsync(true);
+        Playback.Click += (_,_) => vm.TogglePlayback();
+        Retry.Click += async (_,_) => await vm.RefreshAsync();
+        Details.Click += (_,_) => MessageBox.Show(this, string.Join(Environment.NewLine,vm.ActiveRoles),
+            vm.ActiveName, MessageBoxButton.OK,MessageBoxImage.Information);
+        StateChanged += (_,_) => UpdateControls();
+        Closed += (_,_) => { timer.Stop(); vm.Dispose(); };
+        UpdateControls();
+    }
+
+    private void UpdateControls()
+    {
+        timer.IsEnabled = vm.Playing && WindowState != WindowState.Minimized;
+        Details.IsEnabled = vm.ActiveRoles.Count > 0;
+        Retry.IsEnabled = !vm.Busy;
+        Classic.Background = Pulse.Background = Brushes.White;
+        Classic.Foreground = Pulse.Foreground = Brushes.MidnightBlue;
+        Classic.Content = "Classic";
+        Pulse.Content = "Blue Pulse";
+        var selected = vm.Pulse ? Pulse : Classic;
+        selected.Background = new SolidColorBrush(Color.FromRgb(35,86,211));
+        selected.Foreground = Brushes.White;
+        selected.Content = "✓  " + selected.Content;
+    }
+}

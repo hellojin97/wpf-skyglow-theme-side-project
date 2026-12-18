@@ -22,24 +22,24 @@ description: "Skyglow Cursor Manager MVP 구현 작업"
 
 ## Phase 1: Setup — 개발 환경
 
-- [ ] T001 `Skyglow.slnx`에서 Windows 11에서 .NET 10 SDK 사용 가능 여부를 확인하고 솔루션과 WPF 앱 `src/Skyglow.CursorManager/Skyglow.CursorManager.csproj`을 net10.0-windows로 생성함
-- [ ] T002 `tests/Skyglow.CursorManager.Tests/Skyglow.CursorManager.Tests.csproj`에서 xUnit 프로젝트에 앱 참조를 추가하고 솔루션에 포함해 Release 빌드를 확인함
-- [ ] T003 [P] `assets/cursors/manifest.json`에서 제공된 Skyglow-Project-Handoff.zip의 assets/cursors에서 승인된 18개 파일만 가져오고 출처ㆍ역할ㆍSHA-256ㆍ애니메이션 간격을 기록함
-- [ ] T004 [P] `.gitignore`에서 빌드 출력ㆍ사용자 설정ㆍ로컬 시험 결과를 제외하고 원본과 명세가 추적되는지 확인함
-- [ ] T005 `.github/workflows/ci.yml`에서 Windows 실행기에서 .NET 10 복원ㆍRelease 빌드ㆍ실제 설정을 쓰지 않는 xUnit 시험을 구성함
-- [ ] T006 `src/Skyglow.CursorManager/Skyglow.CursorManager.csproj`에서 원본과 목록을 출력 폴더에 포함하고 `src/Skyglow.CursorManager/app.manifest`에 일반 권한 실행과 PerMonitorV2를 지정함
+- [X] T001 `Skyglow.slnx`에서 Windows 11에서 .NET 10 SDK 사용 가능 여부를 확인하고 솔루션과 WPF 앱 `src/Skyglow.CursorManager/Skyglow.CursorManager.csproj`을 net10.0-windows로 생성함
+- [X] T002 `tests/Skyglow.CursorManager.Tests/Skyglow.CursorManager.Tests.csproj`에서 xUnit 프로젝트에 앱 참조를 추가하고 솔루션에 포함해 Release 빌드를 확인함
+- [X] T003 [P] `assets/cursors/manifest.json`에서 제공된 Skyglow-Project-Handoff.zip의 assets/cursors에서 승인된 18개 파일만 가져오고 출처ㆍ역할ㆍSHA-256ㆍ애니메이션 간격을 기록함
+- [X] T004 [P] `.gitignore`에서 빌드 출력ㆍ사용자 설정ㆍ로컬 시험 결과를 제외하고 원본과 명세가 추적되는지 확인함
+- [X] T005 `.github/workflows/ci.yml`에서 Windows 실행기에서 .NET 10 복원ㆍRelease 빌드ㆍ실제 설정을 쓰지 않는 xUnit 시험을 구성함
+- [X] T006 `src/Skyglow.CursorManager/Skyglow.CursorManager.csproj`에서 원본과 목록을 출력 폴더에 포함하고 `src/Skyglow.CursorManager/app.manifest`에 일반 권한 실행과 PerMonitorV2를 지정함
 
 원본 누락ㆍ해시 불일치 시 임의 대체 없이 해당 검증을 중단함
 
 ## Phase 2: Foundational — 공통 기반
 
-- [ ] T007 [P] `tests/Skyglow.CursorManager.Tests/ModelTests.cs`에서 값 없음ㆍ빈 값ㆍ읽기 실패ㆍ역할 누락ㆍ중복ㆍ출처 구분 시험을 작성함
-- [ ] T008 [P] `tests/Skyglow.CursorManager.Tests/IsolationTests.cs`에서 시험 저장소의 사용자별 격리와 실제 설정 접근 차단을 검증하는 시험을 작성함
-- [ ] T009 `src/Skyglow.CursorManager/Cursors/RoleBinding.cs`에서 역할 매핑과 값 표현을 구현함(data-model.md — RoleBinding.역할 키ㆍRoleBinding.값 존재 여부ㆍRoleBinding.값 종류ㆍRoleBinding.확장 전 원문ㆍRoleBinding.확인한 파일 내용의 SHA-256)
-- [ ] T010 `src/Skyglow.CursorManager/Cursors/Scheme.cs`에서 구성표와 조회 상태를 구현함(data-model.md — Scheme.출처ㆍScheme.표시 이름ㆍScheme.역할별 참조ㆍScheme.조회 결과)
-- [ ] T011 `src/Skyglow.CursorManager/Windows/ICursorSettings.cs`에서 현재 설정 읽기ㆍ등록ㆍ역할별 변경ㆍ다시 읽기의 경계를 분리하고 시험용 `tests/Skyglow.CursorManager.Tests/Fakes/FakeCursorSettings.cs`에 항목별 실패와 외부 변경 주입을 지원함
-- [ ] T012 `src/Skyglow.CursorManager/Storage/UserStore.cs`에서 현재 사용자 폴더와 시험용 임시 폴더를 분리하고 계정ㆍ경로 이탈ㆍ연결 경로를 검사함(data-model.md — 설치 원본.버전ㆍ개인 사본.내용 해시ㆍ개인 사본.확장자)
-- [ ] T013 `src/Skyglow.CursorManager/App.xaml.cs`에서 화면과 저장소를 연결하고 시험 대역과 실제 설정을 분리해 실제 쓰기는 잠금 상태로 시작함
+- [X] T007 [P] `tests/Skyglow.CursorManager.Tests/ModelTests.cs`에서 값 없음ㆍ빈 값ㆍ읽기 실패ㆍ역할 누락ㆍ중복ㆍ출처 구분 시험을 작성함
+- [X] T008 [P] `tests/Skyglow.CursorManager.Tests/IsolationTests.cs`에서 시험 저장소의 사용자별 격리와 실제 설정 접근 차단을 검증하는 시험을 작성함
+- [X] T009 `src/Skyglow.CursorManager/Cursors/RoleBinding.cs`에서 역할 매핑과 값 표현을 구현함(data-model.md — RoleBinding.역할 키ㆍRoleBinding.값 존재 여부ㆍRoleBinding.값 종류ㆍRoleBinding.확장 전 원문ㆍRoleBinding.확인한 파일 내용의 SHA-256)
+- [X] T010 `src/Skyglow.CursorManager/Cursors/Scheme.cs`에서 구성표와 조회 상태를 구현함(data-model.md — Scheme.출처ㆍScheme.표시 이름ㆍScheme.역할별 참조ㆍScheme.조회 결과)
+- [X] T011 `src/Skyglow.CursorManager/Windows/ICursorSettings.cs`에서 현재 설정 읽기ㆍ등록ㆍ역할별 변경ㆍ다시 읽기의 경계를 분리하고 시험용 `tests/Skyglow.CursorManager.Tests/Fakes/FakeCursorSettings.cs`에 항목별 실패와 외부 변경 주입을 지원함
+- [X] T012 `src/Skyglow.CursorManager/Storage/UserStore.cs`에서 현재 사용자 폴더와 시험용 임시 폴더를 분리하고 계정ㆍ경로 이탈ㆍ연결 경로를 검사함(data-model.md — 설치 원본.버전ㆍ개인 사본.내용 해시ㆍ개인 사본.확장자)
+- [X] T013 `src/Skyglow.CursorManager/App.xaml.cs`에서 화면과 저장소를 연결하고 시험 대역과 실제 설정을 분리해 실제 쓰기는 잠금 상태로 시작함
 
 공통 시험 통과와 실제 쓰기 차단을 확인한 후 시나리오 구현을 시작함
 
@@ -51,16 +51,16 @@ description: "Skyglow Cursor Manager MVP 구현 작업"
 
 ### 시험
 
-- [ ] T014 [P] [US1] `tests/Skyglow.CursorManager.Tests/BrowseContractTests.cs`에서 contracts/ui.md 기본 화면에 따라 선택ㆍ등록ㆍ활성ㆍ사용자 지정ㆍ빈 목록ㆍ부분 조회 실패ㆍ재시도 표시를 검증함
-- [ ] T015 [P] [US1] `tests/Skyglow.CursorManager.Tests/PreviewTests.cs`에서 34개 조합의 파일 해시ㆍ역할 설정과 배율별 렌더링 결과를 원본 기준과 자동 대조하고 손상ㆍ프레임 순서와 간격ㆍ동작 줄이기ㆍ빠른 선택 전환을 시험함
+- [X] T014 [P] [US1] `tests/Skyglow.CursorManager.Tests/BrowseContractTests.cs`에서 contracts/ui.md 기본 화면에 따라 선택ㆍ등록ㆍ활성ㆍ사용자 지정ㆍ빈 목록ㆍ부분 조회 실패ㆍ재시도 표시를 검증함
+- [X] T015 [P] [US1] `tests/Skyglow.CursorManager.Tests/PreviewTests.cs`에서 34개 조합의 파일 해시ㆍ역할 설정과 배율별 렌더링 결과를 원본 기준과 자동 대조하고 손상ㆍ프레임 순서와 간격ㆍ동작 줄이기ㆍ빠른 선택 전환을 시험함
 
 ### 구현
 
-- [ ] T016 [P] [US1] `src/Skyglow.CursorManager/Windows/CursorReader.cs`에서 기본 및 사용자 목록과 활성 이름ㆍ역할별 값을 읽고 환경 변수 확장 전 원문을 보존해 일치 여부를 판정함
-- [ ] T017 [P] [US1] `src/Skyglow.CursorManager/Cursors/PreviewRenderer.cs`에서 원본 검증 후 LoadImageW와 DrawIconEx로 배율별 프레임을 그리고 경과 시간에 맞춰 재생하며 정지ㆍ해제 시 자원을 반환함
-- [ ] T018 [US1] `src/Skyglow.CursorManager/ViewModels/BrowseViewModel.cs`에서 조회ㆍ재시도ㆍ선택 취소ㆍ늦은 응답 폐기와 애니메이션 3종의 자동 및 수동 재생 상태를 연결함
-- [ ] T019 [US1] `src/Skyglow.CursorManager/Views/MainWindow.xaml`에서 앱 시작 창을 연결하고 현재 상태ㆍ등록 목록ㆍ후보 비교ㆍ역할별 미리보기ㆍ재생 및 정지 명령을 제공함
-- [ ] T020 [US1] `tests/Skyglow.CursorManager.Tests/ReadOnlyFlowTests.cs`에서 시험 대역으로 시작부터 종료까지 변경 호출 0건을 검증하고 quickstart.md의 읽기 전용 시험으로 원본 표시를 확인함
+- [X] T016 [P] [US1] `src/Skyglow.CursorManager/Windows/CursorReader.cs`에서 기본 및 사용자 목록과 활성 이름ㆍ역할별 값을 읽고 환경 변수 확장 전 원문을 보존해 일치 여부를 판정함
+- [X] T017 [P] [US1] `src/Skyglow.CursorManager/Cursors/PreviewRenderer.cs`에서 원본 검증 후 LoadImageW와 DrawIconEx로 배율별 프레임을 그리고 경과 시간에 맞춰 재생하며 정지ㆍ해제 시 자원을 반환함
+- [X] T018 [US1] `src/Skyglow.CursorManager/ViewModels/BrowseViewModel.cs`에서 조회ㆍ재시도ㆍ선택 취소ㆍ늦은 응답 폐기와 애니메이션 3종의 자동 및 수동 재생 상태를 연결함
+- [X] T019 [US1] `src/Skyglow.CursorManager/Views/MainWindow.xaml`에서 앱 시작 창을 연결하고 현재 상태ㆍ등록 목록ㆍ후보 비교ㆍ역할별 미리보기ㆍ재생 및 정지 명령을 제공함
+- [X] T020 [US1] `tests/Skyglow.CursorManager.Tests/ReadOnlyFlowTests.cs`에서 시험 대역으로 시작부터 종료까지 변경 호출 0건을 검증하고 quickstart.md의 읽기 전용 시험으로 원본 표시를 확인함
 
 ## Phase 4: User Story 2 — 선택한 구성표 등록 (P1)
 

@@ -1,0 +1,131 @@
+{
+  "Source": "Skyglow-Project-Handoff.zip/assets/cursors",
+  "Items": [
+    {
+      "Role": "Arrow",
+      "File": "Arrow.cur",
+      "Sha256": "DEB52CF058F0F59A871A5EE60C64A48144E829311C575E5260F1145AF73765A3",
+      "Frames": 1,
+      "Jiffies": 0
+    },
+    {
+      "Role": "Help",
+      "File": "Help.cur",
+      "Sha256": "BE3BB31ABCBE2DB9D6553362590C29637C4D25B98D2C1B96E96B397C4273CA78",
+      "Frames": 1,
+      "Jiffies": 0
+    },
+    {
+      "Role": "AppStarting",
+      "File": "AppStarting.ani",
+      "Sha256": "E1F914DA7C7CA3EAFBD5D2CA8CC73D2848C95F1465E162927434FD257E12973E",
+      "Frames": 12,
+      "Jiffies": 5
+    },
+    {
+      "Role": "Wait",
+      "File": "Wait.ani",
+      "Sha256": "CE9A270C1F4DA7D41EA11090EF9251CA59A37797BC06654FFA6B9DFC785FF05E",
+      "Frames": 12,
+      "Jiffies": 5
+    },
+    {
+      "Role": "Crosshair",
+      "File": "Crosshair.cur",
+      "Sha256": "E733248DA36D0A35755B01120EE19E882D3EEC7AD0359861EB64CE5C9A4F1ECE",
+      "Frames": 1,
+      "Jiffies": 0
+    },
+    {
+      "Role": "IBeam",
+      "File": "IBeam.cur",
+      "Sha256": "DA3E842697474D002497093A3EF241A3B3EABA84B365136FA7B5C3C5D09B0D2A",
+      "Frames": 1,
+      "Jiffies": 0
+    },
+    {
+      "Role": "NWPen",
+      "File": "NWPen.cur",
+      "Sha256": "92B9D92905AA828BA78532E2DC9D84BA51C3EB34D1D92DFDDE926C04983FAA19",
+      "Frames": 1,
+      "Jiffies": 0
+    },
+    {
+      "Role": "No",
+      "File": "No.cur",
+      "Sha256": "D071713DAB102ADA4B95FB45B09CA81F5E54DE6CED6E7B028F4559162063093A",
+      "Frames": 1,
+      "Jiffies": 0
+    },
+    {
+      "Role": "SizeNS",
+      "File": "SizeNS.cur",
+      "Sha256": "BEAE479797C4491882DF98E439A3AA55555C30331AD758B3F3C2C2AB42B54D24",
+      "Frames": 1,
+      "Jiffies": 0
+    },
+    {
+      "Role": "SizeWE",
+      "File": "SizeWE.cur",
+      "Sha256": "51A43075621B3A55B1C0EB51846A1AF8FDD867E5AA7EB9FED721BBE6333C8988",
+      "Frames": 1,
+      "Jiffies": 0
+    },
+    {
+      "Role": "SizeNWSE",
+      "File": "SizeNWSE.cur",
+      "Sha256": "BCD201B43ED507F667DFD9CA67970F6D936B721B60F381B099DCF4D8BA86FBF9",
+      "Frames": 1,
+      "Jiffies": 0
+    },
+    {
+      "Role": "SizeNESW",
+      "File": "SizeNESW.cur",
+      "Sha256": "9E4CB3B4DB7C45F259798D8FA50CDCB98C682C3E391953AA76B70EE48BFAEB7A",
+      "Frames": 1,
+      "Jiffies": 0
+    },
+    {
+      "Role": "SizeAll",
+      "File": "SizeAll.cur",
+      "Sha256": "16AFCBFE951D40BD2261247B8708BAA9D758CD030DF230A03B54E73924BC453B",
+      "Frames": 1,
+      "Jiffies": 0
+    },
+    {
+      "Role": "UpArrow",
+      "File": "UpArrow.cur",
+      "Sha256": "10AABD2F11A521017C2C1A14105E9A29946F25119CB5436BC79E2C70523DF711",
+      "Frames": 1,
+      "Jiffies": 0
+    },
+    {
+      "Role": "Hand",
+      "File": "Hand.cur",
+      "Sha256": "8C490C84AEADFF4AE76DE0DB9B218E3E1A875D81B121073A992EC465CC78CA13",
+      "Frames": 1,
+      "Jiffies": 0
+    },
+    {
+      "Role": "Pin",
+      "File": "Pin.cur",
+      "Sha256": "AC206AB462C9D1A6100303567A2770DB3EA4719E6A90CFB7512A6DC85B55A4E5",
+      "Frames": 1,
+      "Jiffies": 0
+    },
+    {
+      "Role": "Person",
+      "File": "Person.cur",
+      "Sha256": "7B074E50C34060B90307E458A8EA3C67A936F361AB0E6A1964A33EAB6E0F834D",
+      "Frames": 1,
+      "Jiffies": 0
+    },
+    {
+      "Role": "Arrow",
+      "File": "ArrowPulse.ani",
+      "Sha256": "61B940BA0A1DFDB943B386A7BEFD4F7257C1C3E3E466675C23D2D5EA6EA320B5",
+      "Frames": 18,
+      "Jiffies": 6
+    }
+  ]
+}

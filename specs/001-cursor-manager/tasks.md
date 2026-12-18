@@ -84,7 +84,7 @@ description: "Skyglow Cursor Manager MVP 구현 작업"
 - [X] T029 [US2] `src/Skyglow.CursorManager/Operations/RegisterScheme.cs`에서 이름과 17개 내용으로 중복ㆍ충돌을 판정하고 버전별 원본 복사와 등록만 수행하며 활성 설정 다시 읽기를 호출하지 않음
 - [X] T030 [US2] `src/Skyglow.CursorManager/Views/ConfirmChange.xaml`에서 대상ㆍ차이ㆍ사본 생성 및 정리ㆍ복구 범위를 표시하고 취소 기본 초점ㆍEscㆍ진행 중 종료 보류를 구현함
 - [X] T031 [US2] `src/Skyglow.CursorManager/ViewModels/RegisterViewModel.cs`에서 등록 명령과 확인 창을 `src/Skyglow.CursorManager/Views/MainWindow.xaml`에 연결하고 대역에서 성공 후 목록만 갱신되는지 확인함
-- [ ] T032 [US2] `specs/001-cursor-manager/quickstart.md`에서 별도 승인된 격리 계정에서 Windows 자체 저장 형식ㆍ17개 순서ㆍ출처 값ㆍ경로 구분과 원상복구 결과를 대조하고 차이가 있으면 실제 쓰기를 차단함
+- [X] T032 [US2] `specs/001-cursor-manager/quickstart.md`에서 별도 승인된 격리 계정에서 Windows 자체 저장 형식ㆍ17개 순서ㆍ출처 값ㆍ경로 구분과 원상복구 결과를 대조하고 차이가 있으면 실제 쓰기를 차단함
 
 ## Phase 5: User Story 3 — 적용과 실패 시 자동 복구 (P1)
 
@@ -171,6 +171,7 @@ flowchart TD
 - US3는 T031까지의 공통 변경 절차와 미리 등록한 시험 데이터를 사용함
 - US4는 US3의 스냅샷과 복구 절차에 의존하며 시험용 기록으로 독립 검증함
 - T050은 T032와 T049까지의 대역 시험 통과가 필수임
+- T032 대조에서 경로 표기와 값 종류의 차이가 확인돼 호환성 검증 전까지 T050 실제 쓰기 연결을 차단함
 - T051의 등록 및 원복 결과를 확인한 후 T052부터 진행함
 
 ### Within Each User Story

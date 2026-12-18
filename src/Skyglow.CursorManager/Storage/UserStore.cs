@@ -1,4 +1,5 @@
 using System.IO;
+using System.Security.AccessControl;
 using System.Security.Principal;
 
 namespace Skyglow.CursorManager.Storage;
@@ -36,6 +37,20 @@ public sealed class UserStore
     private static string Segment(string value) =>
         value.Length > 0 && value.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_')
             ? value : throw new ArgumentException("잘못된 저장 이름");
+
+    internal string SnapshotFile(Guid id) => Resolve("snapshots",id.ToString("N") + ".json");
+
+    internal void EnsurePrivateRoot()
+    {
+        if (IsLive) throw new UnauthorizedAccessException();
+        var directory = Directory.CreateDirectory(Root);
+        var acl = new DirectorySecurity();
+        acl.SetAccessRuleProtection(true,false);
+        acl.AddAccessRule(new FileSystemAccessRule(new SecurityIdentifier(owner),FileSystemRights.FullControl,
+            InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit,
+            PropagationFlags.None,AccessControlType.Allow));
+        directory.SetAccessControl(acl);
+    }
 
     public string Asset(string version) => Resolve("assets", Segment(version));
     public string Copy(string hash, string extension)

@@ -30,7 +30,7 @@ public sealed class CursorTile(CursorAsset asset, string title, IReadOnlyList<Bi
     }
 }
 
-public sealed class BrowseViewModel(ICursorSettings reader, bool reducedMotion = false)
+public sealed class BrowseViewModel(ICursorSettings reader, bool reducedMotion = false, UserStore? storage = null)
     : INotifyPropertyChanged, IDisposable
 {
     private static readonly string[] Titles = [
@@ -92,7 +92,24 @@ public sealed class BrowseViewModel(ICursorSettings reader, bool reducedMotion =
         }
     }
 
-    public bool CanReview => !disposed && !Busy && state != null && candidate != null && previewWarning == null;
+    public bool Locked { get; private set; }
+    public string ApplyLabel => Locked ? "미완료 작업 확인" : "적용 정보";
+    public bool CanInspect => !disposed && !Busy && (Locked || CanReview);
+    public bool CanReview => !Locked && !disposed && !Busy && state != null && candidate != null && previewWarning == null;
+
+    public Task<ApplyViewModel> ReviewApplyAsync(UserStore store)
+    {
+        if (!CanInspect) throw new InvalidOperationException("먼저 구성표를 확인해 주세요.");
+        var selected = candidate ?? Scheme.Empty();
+        return Task.Run(() => new ApplyViewModel(reader,store,selected));
+    }
+
+    private void CheckLock()
+    {
+        if (storage == null) return;
+        try { Locked = new JournalStore(storage).Inspect().Pending != null; }
+        catch (Exception e) when (ChangeCoordinator.Expected(e)) { Locked = true; }
+    }
 
     public RegisterViewModel Review(UserStore store)
     {
@@ -101,7 +118,7 @@ public sealed class BrowseViewModel(ICursorSettings reader, bool reducedMotion =
             Tiles.Select(t => t.Asset).ToArray()),RefreshRegistrationAsync);
     }
 
-    private async Task RefreshRegistrationAsync()
+    internal async Task RefreshRegistrationAsync()
     {
         if (disposed) return;
         try
@@ -114,7 +131,7 @@ public sealed class BrowseViewModel(ICursorSettings reader, bool reducedMotion =
             state = null;
             previewWarning = "목록 조회 실패 · 다시 읽기를 눌러 주세요.";
         }
-        if (!disposed) Notify();
+        if (!disposed) { CheckLock(); Notify(); }
     }
 
     public Task RefreshAsync() => LoadAsync(Pulse,true);
@@ -190,6 +207,7 @@ public sealed class BrowseViewModel(ICursorSettings reader, bool reducedMotion =
             if (!token.IsCancellationRequested)
             {
                 if (state == null) previewWarning = "조회 실패 · 다시 읽기를 눌러 주세요. " + previewWarning;
+                CheckLock();
                 Busy = false;
                 pending = null;
                 Notify();

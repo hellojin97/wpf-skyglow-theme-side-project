@@ -33,7 +33,7 @@ public sealed class RegisterScheme
     private static Scheme[] Named(CursorState state,string name) => state.Registered
         .Where(s => s.Name.Equals(name,StringComparison.OrdinalIgnoreCase)).ToArray();
 
-    private static string Fingerprint(CursorState state) =>
+    internal static string Fingerprint(CursorState state) =>
         Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(state)));
 
     internal RegisterScheme(ICursorSettings reader, UserStore store, CursorState state,

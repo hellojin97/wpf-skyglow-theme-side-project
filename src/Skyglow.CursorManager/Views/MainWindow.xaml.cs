@@ -18,10 +18,27 @@ public partial class MainWindow : Window
         DataContext = vm;
         timer.Tick += (_,_) => vm.Tick();
         vm.PropertyChanged += (_,_) => UpdateControls();
+        bool inspecting = false;
+        async Task InspectAsync()
+        {
+            if (!vm.CanInspect || inspecting) return;
+            inspecting = true;
+            try
+            {
+                var review = await vm.ReviewApplyAsync(store);
+                if (!IsVisible) return;
+                new RecoveryView(review) { Owner = this }.ShowDialog();
+                await vm.RefreshRegistrationAsync();
+                ReviewApply.Focus();
+            }
+            finally { inspecting = false; }
+        }
+        ReviewApply.Click += async (_,_) => await InspectAsync();
         Loaded += async (_,_) =>
         {
             await vm.SetScaleAsync(VisualTreeHelper.GetDpi(this).DpiScaleX);
             if (vm.Tiles.Count == 0) await vm.RefreshAsync();
+            if (vm.Locked) await InspectAsync();
         };
         DpiChanged += async (_,e) => await vm.SetScaleAsync(e.NewDpi.DpiScaleX);
         Classic.Click += async (_,_) => await vm.SelectAsync(false);

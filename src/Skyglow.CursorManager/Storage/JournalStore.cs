@@ -23,8 +23,11 @@ public sealed class JournalStore(UserStore store)
     private void Validate(OperationJournal state)
     {
         if (state.Version != 1 || state.Generation < 0 ||
-            state.Pending is { } op && (op.Id == Guid.Empty || op.Backup == null ||
-            op.Items is not { Length: > 0 } || op.BeforeId != op.Backup.Id))
+            state.Pending is { } op && (op.Id == Guid.Empty || op.BeforeId == Guid.Empty ||
+            op.Items is not { Length: > 0 } || op.Items.Any(i => i == null || !Enum.IsDefined(i.Status)) ||
+            !(op.Kind == "Register" && op.BeforeId == op.Backup?.Id ||
+              op.Kind == "Apply" && op.Backup == null && op.Items.Select(i => i.Key)
+                  .SequenceEqual(new[] { "Name" }.Concat(Cursors.RoleBinding.Keys).Where(key => op.Items.Any(i => i.Key == key))))))
             throw new InvalidDataException("지원하지 않는 작업 기록");
         if (state.Owner != store.Owner) throw new UnauthorizedAccessException("계정 불일치");
     }
@@ -50,7 +53,49 @@ public sealed class JournalStore(UserStore store)
     public OperationJournal Read()
     {
         if (Path.Exists(Temporary)) throw new InvalidDataException("기록 교체 중단");
-        if (Path.Exists(Current)) return ReadVerified(Current);
+        return Committed();
+    }
+
+    // An uncommitted completion must never clear the last durable pending operation.
+    internal OperationJournal Inspect(bool confirmed = false)
+    {
+        var state = Committed();
+        if (!Path.Exists(Temporary)) return state;
+        var next = ReadVerified(Temporary);
+        if (next.Generation != state.Generation + 1)
+            throw new InvalidDataException("기록 세대 불일치");
+        if (state.Pending == null && next.Pending != null &&
+            next.Pending.Items.All(i => i.Status == Operations.Progress.Planned) &&
+            state.FirstId == next.FirstId && state.PreviousId == next.PreviousId)
+        {
+            if (confirmed)
+            {
+                if (lease?.CanWrite != true) throw new InvalidOperationException();
+                if (File.Exists(Current)) File.Replace(Temporary,Current,Previous);
+                else File.Move(Temporary,Current);
+            }
+            return next;
+        }
+        if (state.Pending == null ||
+            next.Pending != null && next.Pending.Id != state.Pending.Id)
+            throw new InvalidDataException("기록 교체 중단");
+        if (confirmed)
+        {
+            if (lease?.CanWrite != true) throw new InvalidOperationException();
+            File.Move(Temporary,store.JournalFile($"interrupted-{Guid.NewGuid():N}.json"));
+        }
+        return state;
+    }
+
+    private OperationJournal Committed()
+    {
+        if (Path.Exists(Current))
+        {
+            var state = ReadVerified(Current);
+            if (Path.Exists(Previous) && ReadVerified(Previous).Generation != state.Generation - 1)
+                throw new InvalidDataException("이전 기록 세대 불일치");
+            return state;
+        }
         if (Path.Exists(Previous)) throw new InvalidDataException("현재 기록 없음");
         return new(store.Owner);
     }

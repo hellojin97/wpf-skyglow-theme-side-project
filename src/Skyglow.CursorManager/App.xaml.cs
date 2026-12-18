@@ -11,7 +11,7 @@ public partial class App : Application
         base.OnStartup(e);
         var store = UserStore.Current;
         var reader = Connect(new CursorReader(), store);
-        var vm = new ViewModels.BrowseViewModel(reader, !SystemParameters.ClientAreaAnimation);
+        var vm = new ViewModels.BrowseViewModel(reader, !SystemParameters.ClientAreaAnimation,store);
         MainWindow = new Views.MainWindow(vm,store);
         MainWindow.Show();
     }

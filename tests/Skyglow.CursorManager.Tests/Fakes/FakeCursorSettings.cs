@@ -56,5 +56,30 @@ public sealed class FakeCursorSettings : ICursorSettings, ICursorChanges
         ExternalChange(role, raw);
     }
 
-    public void Reload() => Attempt("Reload");
+    public int Reloads { get; private set; }
+    public Action<string>? AfterChange { get; set; }
+
+    public void Replace(RoleBinding expected, RoleBinding next)
+    {
+        Attempt(next.Key);
+        var active = State.Active;
+        if (next.Key == "Name")
+        {
+            if (active.Name != expected.Raw) throw new IOException();
+            State = State with { Active = new Scheme(Source.Active,next.Raw!,active.Roles) };
+        }
+        else
+        {
+            if (!active.Roles.Contains(expected)) throw new IOException();
+            State = State with { Active = new Scheme(Source.Active,active.Name,
+                active.Roles.Select(r => r.Key == next.Key ? next : r)) };
+        }
+        AfterChange?.Invoke(next.Key);
+    }
+
+    public void Reload()
+    {
+        Attempt("Reload");
+        Reloads++;
+    }
 }

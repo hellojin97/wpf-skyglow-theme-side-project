@@ -118,6 +118,14 @@ public sealed class RegistrationFailureTests : IDisposable
         Assert.All(Assert.Single(fake.State.Registered).Roles,r => Assert.True(File.Exists(r.Raw)));
         await (await Review()).ConfirmAsync();
         Assert.Equal(saved.Generation,new JournalStore(store).Read().Generation);
+        fake.BlockRemoval = false;
+        fake.FailAt = null;
+        var retry = new ViewModels.ApplyViewModel(fake,store,CursorCatalog.Load().Candidate(false));
+        await retry.RecoverAsync();
+        Assert.True(retry.Succeeded,retry.Message);
+        Assert.Empty(fake.State.Registered);
+        Assert.Null(new JournalStore(store).Read().Pending);
+        Assert.Empty(Directory.GetFiles(store.Root,"*.cur",SearchOption.AllDirectories));
     }
 
     public void Dispose()

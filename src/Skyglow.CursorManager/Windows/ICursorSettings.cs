@@ -14,6 +14,6 @@ public interface ICursorChanges
 {
     void Register(Scheme scheme);
     void RemoveIfUnchanged(Scheme expected);
-    void Change(string role, string? raw);
+    void Replace(RoleBinding expected, RoleBinding next);
     void Reload();
 }

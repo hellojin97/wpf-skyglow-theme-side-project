@@ -1,0 +1,122 @@
+using System.IO;
+using System.Text.Json;
+using Microsoft.Win32;
+using Skyglow.CursorManager.Cursors;
+using Skyglow.CursorManager.Storage;
+using Skyglow.CursorManager.Windows;
+
+namespace Skyglow.CursorManager.Operations;
+
+internal sealed class ApplyScheme(ICursorSettings reader, UserStore store, CursorState approved, Scheme candidate)
+{
+    private readonly Scheme? target = Find(approved,candidate);
+
+    private static Scheme? Find(CursorState state, Scheme candidate)
+    {
+        var named = state.Registered.Where(s => s.Name.Equals(candidate.Name,StringComparison.OrdinalIgnoreCase)).ToArray();
+        return named.Length == 1 && named[0].SameRoles(candidate) ? named[0] : null;
+    }
+
+    internal static RoleBinding[] Values(Scheme scheme) =>
+        [new("Name",RegistryValueKind.String,scheme.Name), ..scheme.Roles];
+
+    internal static RoleBinding Value(Scheme scheme,string key) =>
+        Values(scheme).Single(r => r.Key == key);
+
+    public string? Blocked => target == null ? RegisterScheme.Describe(approved,candidate) switch
+    {
+        "미등록" => "미등록 · 먼저 등록해 주세요.",
+        var status => status + " · 등록 이름과 역할을 확인해 주세요."
+    } : approved.Active.Error != null ? "현재 설정을 확인해 주세요."
+        : Values(approved.Active).SequenceEqual(Values(target)) ? "이미 적용된 구성표입니다."
+        : store.IsLive || reader is not ICursorChanges ? "읽기 전용 · Windows 적용이 잠겨 있습니다." : null;
+
+    public string Difference => Describe(approved.Active,target ?? candidate);
+
+    internal static string Describe(Scheme current,Scheme desired) =>
+        string.Join(Environment.NewLine,Values(current).Zip(Values(desired),(a,b) =>
+            $"{(a.Key == "Name" ? "구성표" : a.Key)}   {Display(a)} → {Display(b)}"));
+
+    private static string Display(RoleBinding role) =>
+        role.Error != null ? "확인 불가" : role.Raw switch { null => "미지정", "" => "기본값", var text => text };
+
+    private void CheckFiles()
+    {
+        foreach (var (asset,role) in candidate.Roles.Zip(target!.Roles))
+        {
+            SnapshotStore.Verify(Path.Combine(CursorCatalog.Directory,asset.Raw!),asset.Sha256,asset.Key);
+            SnapshotStore.Verify(role.Raw ?? "",asset.Sha256,role.Key);
+        }
+    }
+
+    public ChangeResult Execute()
+    {
+        if (Blocked != null || reader is not ICursorChanges writer) return new(false,Blocked ?? "변경 잠금");
+        var journal = new JournalStore(store);
+        using var lease = journal.Acquire();
+        var state = journal.Read();
+        var stamp = RegisterScheme.Fingerprint(approved);
+        if (state.Pending != null || RegisterScheme.Fingerprint(reader.Read()) != stamp)
+            return new(false,"설정이 바뀌었습니다. 다시 확인해 주세요.");
+
+        CheckFiles();
+        var snapshots = new SnapshotStore(store);
+        var before = snapshots.Capture(approved.Active);
+        var steps = Values(approved.Active).Zip(Values(target!))
+            .Where(pair => pair.First != pair.Second)
+            .Select(pair => Step(pair.First,pair.Second,writer,snapshots)).ToArray();
+        var operation = new PendingOperation(Guid.NewGuid(),"Apply",stamp,before.Id,null,
+            steps.Select(s => s.Item).ToArray());
+        if (RegisterScheme.Fingerprint(reader.Read()) != stamp)
+            return new(false,"백업 도중 설정이 바뀌었습니다. 다시 확인해 주세요.");
+        SnapshotStore.VerifySources(before);
+        CheckFiles();
+
+        void VerifyResult()
+        {
+            writer.Reload();
+            CheckFiles();
+            var actual = reader.Read();
+            if (!Values(actual.Active).SequenceEqual(Values(target!)) ||
+                RegisterScheme.Fingerprint(actual with { Active = approved.Active }) != stamp)
+                throw new IOException();
+        }
+
+        void VerifyRollback()
+        {
+            writer.Reload();
+            var active = reader.Read().Active;
+            foreach (var step in steps)
+            {
+                var old = Value(approved.Active,step.Item.Key);
+                if (Value(active,old.Key) != (old.Key == "Name" ? old : snapshots.Resolve(old)))
+                    throw new IOException();
+            }
+        }
+
+        return new ChangeCoordinator(journal).RunLocked(state,operation,steps,VerifyResult,VerifyRollback);
+    }
+
+    private ChangeStep Step(RoleBinding old,RoleBinding next,ICursorChanges writer,SnapshotStore snapshots)
+    {
+        RoleBinding Current() => Value(reader.Read().Active,next.Key);
+        bool attempted = false;
+        void Write()
+        {
+            if (Current() != old) throw new IOException("외부 변경");
+            attempted = true;
+            writer.Replace(old,next);
+        }
+        void Undo()
+        {
+            if (!attempted) return;
+            var current = Current();
+            var restore = old.Key == "Name" ? old : snapshots.Resolve(old);
+            if (current == restore) return;
+            if (current != next) throw new IOException("외부 변경");
+            writer.Replace(next,restore);
+            if (Current() != restore) throw new IOException("복구 실패");
+        }
+        return new(new(next.Key,JsonSerializer.Serialize(next)),Write,() => Current() == next,Undo);
+    }
+}

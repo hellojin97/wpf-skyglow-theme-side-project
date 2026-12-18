@@ -94,19 +94,19 @@ description: "Skyglow Cursor Manager MVP 구현 작업"
 
 ### 시험
 
-- [ ] T033 [P] [US3] `tests/Skyglow.CursorManager.Tests/ApplyContractTests.cs`에서 미등록 차단ㆍ적용 직전 불일치ㆍ중복 요청ㆍ권한 거절ㆍ취소ㆍ복구 실패 안내와 재시도 명령을 검증함
-- [ ] T034 [P] [US3] `tests/Skyglow.CursorManager.Tests/RecoveryTests.cs`에서 단계별 중단ㆍ보류ㆍ복구 실패를 주입하고 외부 수정 보존과 첫 적용 중단 후 현재 유지ㆍ재시작 시 최초 ID 보존과 직전 ID 미생성을 검증함
-- [ ] T035 [P] [US3] `tests/Skyglow.CursorManager.Tests/SnapshotTests.cs`에서 개인 파일 누락ㆍ복사 도중 변경ㆍ손상된 사본ㆍ세대 교체 실패ㆍ두 복원 ID의 전환 조건을 검증함
+- [X] T033 [P] [US3] `tests/Skyglow.CursorManager.Tests/ApplyContractTests.cs`에서 미등록 차단ㆍ적용 직전 불일치ㆍ중복 요청ㆍ권한 거절ㆍ취소ㆍ복구 실패 안내와 재시도 명령을 검증함
+- [X] T034 [P] [US3] `tests/Skyglow.CursorManager.Tests/RecoveryTests.cs`에서 단계별 중단ㆍ보류ㆍ복구 실패를 주입하고 외부 수정 보존과 첫 적용 중단 후 현재 유지ㆍ재시작 시 최초 ID 보존과 직전 ID 미생성을 검증함
+- [X] T035 [P] [US3] `tests/Skyglow.CursorManager.Tests/SnapshotTests.cs`에서 개인 파일 누락ㆍ복사 도중 변경ㆍ손상된 사본ㆍ세대 교체 실패ㆍ두 복원 ID의 전환 조건을 검증함
 
 ### 구현
 
-- [ ] T036 [US3] `src/Skyglow.CursorManager/Storage/Snapshot.cs`에서 활성 상태를 표현함(data-model.md — 스냅샷.고유 IDㆍ스냅샷.기록 시각(UTC)ㆍ스냅샷.활성 이름ㆍ스냅샷.역할별 값ㆍ스냅샷.사본 참조)
-- [ ] T037 [US3] `src/Skyglow.CursorManager/Storage/SnapshotStore.cs`에서 현재 계정 전용 개인 사본의 복사 전후 해시와 복원 가능성을 확인하고 실패 시 변경을 차단함
-- [ ] T038 [US3] `src/Skyglow.CursorManager/Operations/CheckpointPolicy.cs`에서 data-model.md의 상태 기록.최초 IDㆍ상태 기록.직전 ID를 완료 상태와 함께 확정하고 첫 적용 중단 후 현재 유지 시 진행 중 작업.변경 전 ID를 최초로 보존함
-- [ ] T039 [US3] `src/Skyglow.CursorManager/Operations/ApplyScheme.cs`에서 승인 직후 등록과 파일을 재검사하고 활성 이름과 역할을 변경한 뒤 다시 읽기 성공과 전체 결과 일치를 검증함
-- [ ] T040 [US3] `src/Skyglow.CursorManager/Operations/RecoveryService.cs`에서 재실행 시 세대별 기록과 첫 적용 전 백업을 보호하고 현재 유지 확정ㆍ보류ㆍ현재 상태 백업 후 대상만 복구하는 절차를 구현함
-- [ ] T041 [US3] `src/Skyglow.CursorManager/Views/RecoveryView.xaml`에서 작업 전후 차이ㆍ미복구 항목ㆍ재시도ㆍ새 변경 잠금 상태를 표시하고 조회와 미리보기를 유지함
-- [ ] T042 [US3] `src/Skyglow.CursorManager/ViewModels/ApplyViewModel.cs`에서 적용과 복구 명령을 `src/Skyglow.CursorManager/Views/MainWindow.xaml` 및 `src/Skyglow.CursorManager/App.xaml.cs`에 연결해 대역에서 승인부터 재실행까지 검증함
+- [X] T036 [US3] `src/Skyglow.CursorManager/Storage/Snapshot.cs`에서 활성 상태를 표현함(data-model.md — 스냅샷.고유 IDㆍ스냅샷.기록 시각(UTC)ㆍ스냅샷.활성 이름ㆍ스냅샷.역할별 값ㆍ스냅샷.사본 참조)
+- [X] T037 [US3] `src/Skyglow.CursorManager/Storage/SnapshotStore.cs`에서 현재 계정 전용 개인 사본의 복사 전후 해시와 복원 가능성을 확인하고 실패 시 변경을 차단함
+- [X] T038 [US3] `src/Skyglow.CursorManager/Operations/CheckpointPolicy.cs`에서 data-model.md의 상태 기록.최초 IDㆍ상태 기록.직전 ID를 완료 상태와 함께 확정하고 첫 적용 중단 후 현재 유지 시 진행 중 작업.변경 전 ID를 최초로 보존함
+- [X] T039 [US3] `src/Skyglow.CursorManager/Operations/ApplyScheme.cs`에서 승인 직후 등록과 파일을 재검사하고 활성 이름과 역할을 변경한 뒤 다시 읽기 성공과 전체 결과 일치를 검증함
+- [X] T040 [US3] `src/Skyglow.CursorManager/Operations/RecoveryService.cs`에서 재실행 시 세대별 기록과 첫 적용 전 백업을 보호하고 현재 유지 확정ㆍ보류ㆍ현재 상태 백업 후 대상만 복구하는 절차를 구현함
+- [X] T041 [US3] `src/Skyglow.CursorManager/Views/RecoveryView.xaml`에서 작업 전후 차이ㆍ미복구 항목ㆍ재시도ㆍ새 변경 잠금 상태를 표시하고 조회와 미리보기를 유지함
+- [X] T042 [US3] `src/Skyglow.CursorManager/ViewModels/ApplyViewModel.cs`에서 적용과 복구 명령을 `src/Skyglow.CursorManager/Views/MainWindow.xaml` 및 `src/Skyglow.CursorManager/App.xaml.cs`에 연결해 대역에서 승인부터 재실행까지 검증함
 
 ## Phase 6: User Story 4 — 최초 또는 직전 설정으로 복원 (P1)
 

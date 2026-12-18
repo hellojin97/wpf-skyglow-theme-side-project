@@ -23,7 +23,7 @@ public abstract class ApplyFixture : IDisposable
             {
                 string path = Path.Combine(store.Root,r.Raw!);
                 File.Copy(Path.Combine(CursorCatalog.Directory,r.Raw!),path,true);
-                return r with { Raw = path };
+                return r with { Raw = path, Kind = Microsoft.Win32.RegistryValueKind.ExpandString };
             }));
         }
         fake.State = new(Scheme.Empty(),[Install(false),Install(true)]);

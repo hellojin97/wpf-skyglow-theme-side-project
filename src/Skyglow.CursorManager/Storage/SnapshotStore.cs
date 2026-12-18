@@ -48,7 +48,8 @@ public sealed class SnapshotStore(UserStore store)
     {
         if (active.Error != null) throw new InvalidDataException("활성 설정 확인 실패");
         store.EnsurePrivateRoot();
-        var data = new Snapshot(Guid.NewGuid(),store.Owner,DateTimeOffset.UtcNow,active.Name,active.Roles.ToArray());
+        var data = new Snapshot(Guid.NewGuid(),store.Owner,DateTimeOffset.UtcNow,active.Name,active.Roles.ToArray(),
+            active.NameKind,active.SchemeSource);
         foreach (var role in data.Roles.Where(HasFile))
         {
             var path = LocalPath(role.Raw!);
@@ -110,6 +111,7 @@ public sealed class SnapshotStore(UserStore store)
 
     public RoleBinding Resolve(RoleBinding role)
     {
+        if (role.Key is "Name" or "Scheme Source") return role;
         if (!HasFile(role)) return role;
         try { Verify(role.Raw!,role.Sha256,role.Key); return role; }
         catch (InvalidDataException)

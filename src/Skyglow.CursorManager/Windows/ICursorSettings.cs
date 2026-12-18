@@ -15,9 +15,10 @@ public interface ICursorRegistration
     void RemoveIfUnchanged(Scheme expected);
 }
 
-// Active settings remain exclusive to the isolated test double.
-public interface ICursorChanges : ICursorRegistration
+// Only approved operations inside the application can request active writes.
+internal interface ICursorChanges : ICursorRegistration
 {
+    RoleBinding ReadActiveValue(string key);
     void Replace(RoleBinding expected, RoleBinding next);
     void Reload();
 }

@@ -15,11 +15,16 @@ internal sealed class ApplyScheme(ICursorSettings reader, UserStore store, Curso
     private static Scheme? Find(CursorState state, Scheme candidate)
     {
         var named = state.Registered.Where(s => s.Name.Equals(candidate.Name,StringComparison.OrdinalIgnoreCase)).ToArray();
-        return named.Length == 1 && named[0].SameRoles(candidate) ? named[0] : null;
+        if (named.Length != 1 || named[0].Origin != Source.User || !named[0].SameRoles(candidate)) return null;
+        // The Windows pointer UI writes expandable paths even for older REG_SZ registrations.
+        return new Scheme(Source.Active,named[0].Name,
+            named[0].Roles.Select(r => r with { Kind = RegistryValueKind.ExpandString }),schemeSource:1);
     }
 
     internal static RoleBinding[] Values(Scheme scheme) =>
-        [new("Name",RegistryValueKind.String,scheme.Name), ..scheme.Roles];
+        [new("Name",scheme.NameKind,scheme.NameKind.HasValue ? scheme.Name : null),
+         new("Scheme Source",scheme.SchemeSource.HasValue ? RegistryValueKind.DWord : null,
+             scheme.SchemeSource?.ToString(System.Globalization.CultureInfo.InvariantCulture)), ..scheme.Roles];
 
     internal static RoleBinding Value(Scheme scheme,string key) =>
         Values(scheme).Single(r => r.Key == key);
@@ -30,16 +35,20 @@ internal sealed class ApplyScheme(ICursorSettings reader, UserStore store, Curso
         var status => status + " · 등록 이름과 역할을 확인해 주세요."
     } : approved.Active.Error != null ? "현재 설정을 확인해 주세요."
         : Values(approved.Active).SequenceEqual(Values(target)) ? "이미 적용된 구성표입니다."
-        : store.IsLive || reader is not ICursorChanges ? "읽기 전용 · Windows 적용이 잠겨 있습니다." : null;
+        : reader is not ICursorChanges ? "읽기 전용 · Windows 적용이 잠겨 있습니다." : null;
 
     public string Difference => Describe(approved.Active,target ?? candidate);
 
     internal static string Describe(Scheme current,Scheme desired) =>
         string.Join(Environment.NewLine,Values(current).Zip(Values(desired),(a,b) =>
-            $"{(a.Key == "Name" ? "구성표" : a.Key)}   {Display(a)} → {Display(b)}"));
+            $"{(a.Key switch { "Name" => "구성표", "Scheme Source" => "구성표 출처", _ => a.Key })}   {Display(a)} → {Display(b)}"));
 
     private static string Display(RoleBinding role) =>
-        role.Error != null ? "확인 불가" : role.Raw switch { null => "미지정", "" => "기본값", var text => text };
+        role.Error != null ? "확인 불가" : (role.Key,role.Raw) switch
+        {
+            (_,null) => "미지정", ("Scheme Source","1") => "사용자", ("Scheme Source","2") => "Windows",
+            ("Name","") => "사용자 지정", (_,"") => "기본값", _ => role.Raw
+        };
 
     private void CheckFiles()
     {
@@ -63,7 +72,7 @@ internal sealed class ActiveChange(ICursorSettings reader, UserStore store, Curs
     public ChangeResult Execute(string kind,Action verifyFiles,long? generation = null)
     {
         var journal = new JournalStore(store);
-        using var lease = journal.Acquire();
+        using var lease = journal.AcquireChange();
         var state = journal.Read();
         var stamp = RegisterScheme.Fingerprint(approved);
         if (state.Pending != null || generation.HasValue && state.Generation != generation || RegisterScheme.Fingerprint(reader.Read()) != stamp)
@@ -100,7 +109,7 @@ internal sealed class ActiveChange(ICursorSettings reader, UserStore store, Curs
             foreach (var step in steps)
             {
                 var old = Value(approved.Active,step.Item.Key);
-                if (Value(active,old.Key) != (old.Key == "Name" ? old : snapshots.Resolve(old)))
+                if (Value(active,old.Key) != snapshots.Resolve(old))
                     throw new IOException();
             }
         }
@@ -110,7 +119,7 @@ internal sealed class ActiveChange(ICursorSettings reader, UserStore store, Curs
 
     private ChangeStep Step(RoleBinding old,RoleBinding next,SnapshotStore snapshots)
     {
-        RoleBinding Current() => Value(reader.Read().Active,next.Key);
+        RoleBinding Current() => writer.ReadActiveValue(next.Key);
         bool attempted = false;
         void Write()
         {
@@ -122,7 +131,7 @@ internal sealed class ActiveChange(ICursorSettings reader, UserStore store, Curs
         {
             if (!attempted) return;
             var current = Current();
-            var restore = old.Key == "Name" ? old : snapshots.Resolve(old);
+            var restore = snapshots.Resolve(old);
             if (current == restore) return;
             if (current != next) throw new IOException("외부 변경");
             writer.Replace(next,restore);

@@ -16,8 +16,10 @@ public partial class MainWindow : Window
         InitializeComponent();
         vm = model;
         DataContext = vm;
-        timer.Tick += (_,_) => vm.Tick();
-        vm.PropertyChanged += (_,_) => UpdateControls();
+        void Tick(object? sender,EventArgs e) => vm.Tick();
+        void Changed(object? sender,System.ComponentModel.PropertyChangedEventArgs e) => UpdateControls();
+        timer.Tick += Tick;
+        vm.PropertyChanged += Changed;
         bool inspecting = false;
         async Task InspectAsync()
         {
@@ -51,8 +53,9 @@ public partial class MainWindow : Window
         Loaded += async (_,_) =>
         {
             await vm.SetScaleAsync(VisualTreeHelper.GetDpi(this).DpiScaleX);
+            if (!IsVisible) return;
             if (vm.Tiles.Count == 0) await vm.RefreshAsync();
-            if (vm.Locked) await InspectAsync();
+            if (IsVisible && vm.Locked) await InspectAsync();
         };
         DpiChanged += async (_,e) => await vm.SetScaleAsync(e.NewDpi.DpiScaleX);
         Classic.Click += async (_,_) => await vm.SelectAsync(false);
@@ -67,7 +70,14 @@ public partial class MainWindow : Window
         Details.Click += (_,_) => MessageBox.Show(this, string.Join(Environment.NewLine,vm.ActiveRoles),
             vm.ActiveName, MessageBoxButton.OK,MessageBoxImage.Information);
         StateChanged += (_,_) => UpdateControls();
-        Closed += (_,_) => { timer.Stop(); vm.Dispose(); };
+        Closed += (_,_) =>
+        {
+            timer.Stop();
+            timer.Tick -= Tick;
+            vm.PropertyChanged -= Changed;
+            vm.Dispose();
+            DataContext = null;
+        };
         UpdateControls();
     }
 

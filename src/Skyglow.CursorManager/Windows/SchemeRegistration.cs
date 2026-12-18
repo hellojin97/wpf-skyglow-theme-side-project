@@ -1,7 +1,5 @@
 using System.IO;
-using System.Runtime.InteropServices;
 using Microsoft.Win32;
-using Microsoft.Win32.SafeHandles;
 using Skyglow.CursorManager.Cursors;
 using Skyglow.CursorManager.Storage;
 
@@ -9,7 +7,6 @@ namespace Skyglow.CursorManager.Windows;
 
 internal sealed class SchemeRegistration : ICursorSettings, ICursorRegistration
 {
-    private const string Schemes = @"Control Panel\Cursors\Schemes";
     private readonly CursorReader reader = new();
     public CursorState Read() => reader.Read();
 
@@ -41,18 +38,7 @@ internal sealed class SchemeRegistration : ICursorSettings, ICursorRegistration
         for (int i=0; i<paths.Length; i++)
             SnapshotStore.Verify(paths[i],assets[i].Sha256,assets[i].Role);
 
-        // Keep the last existence check and the single value change in one registry transaction.
-        // A conflict or unsupported transaction must never fall back to an unconditional write.
-        using var transaction = CreateTransaction(0,0,0,0,0,0,0);
-        if (transaction.IsInvalid) throw new IOException("등록 트랜잭션 시작 실패");
-        using var hive = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser,RegistryView.Default);
-        const int queryAndSet = 0x0001 | 0x0002;
-        int error = RegCreateKeyTransactedW(hive.Handle,Schemes,0,0,0,queryAndSet,0,
-            out var handle,out _,transaction,0);
-        if (error == 5) throw new UnauthorizedAccessException();
-        if (error != 0) throw new IOException($"등록 키 열기 실패 ({error})");
-        using (handle)
-        using (var key = RegistryKey.FromHandle(handle))
+        CursorTransaction.Update(true,key =>
         {
             var existing = key.GetValue(scheme.Name,null,RegistryValueOptions.DoNotExpandEnvironmentNames);
             if (remove)
@@ -68,19 +54,6 @@ internal sealed class SchemeRegistration : ICursorSettings, ICursorRegistration
                     throw new IOException("등록 이름 충돌");
                 key.SetValue(scheme.Name,raw,RegistryValueKind.ExpandString);
             }
-        }
-        if (!CommitTransaction(transaction)) throw new IOException("등록 변경 확정 실패");
+        });
     }
-
-    [DllImport("ktmw32.dll",SetLastError=true)]
-    private static extern SafeFileHandle CreateTransaction(nint attributes,nint id,uint options,
-        uint isolation,uint flags,uint timeout,nint description);
-
-    [DllImport("advapi32.dll",CharSet=CharSet.Unicode,ExactSpelling=true)]
-    private static extern int RegCreateKeyTransactedW(SafeRegistryHandle hive,string path,uint reserved,
-        nint className,uint options,int access,nint security,out SafeRegistryHandle key,
-        out uint disposition,SafeFileHandle transaction,nint extended);
-
-    [DllImport("ktmw32.dll",SetLastError=true)]
-    private static extern bool CommitTransaction(SafeFileHandle transaction);
 }

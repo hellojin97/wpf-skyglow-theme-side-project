@@ -15,10 +15,10 @@ public sealed class JournalStore(UserStore store)
     public FileStream Acquire()
     {
         if (store.IsLive) throw new UnauthorizedAccessException("실제 쓰기 잠금");
-        return AcquireRegistration();
+        return AcquireChange();
     }
 
-    internal FileStream AcquireRegistration()
+    internal FileStream AcquireChange()
     {
         Directory.CreateDirectory(store.Root);
         return lease = new FileStream(store.JournalFile("operation.lock"),
@@ -32,7 +32,7 @@ public sealed class JournalStore(UserStore store)
             op.Items is not { Length: > 0 } || op.Items.Any(i => i == null || !Enum.IsDefined(i.Status)) ||
             !(op.Kind == "Register" && op.BeforeId == op.Backup?.Id ||
               op.Kind is ("Apply" or "Restore") && op.Backup == null && op.Items.Select(i => i.Key)
-                  .SequenceEqual(new[] { "Name" }.Concat(Cursors.RoleBinding.Keys).Where(key => op.Items.Any(i => i.Key == key))))))
+                  .SequenceEqual(new[] { "Name","Scheme Source" }.Concat(Cursors.RoleBinding.Keys).Where(key => op.Items.Any(i => i.Key == key))))))
             throw new InvalidDataException("지원하지 않는 작업 기록");
         if (state.Owner != store.Owner) throw new UnauthorizedAccessException("계정 불일치");
     }
@@ -108,8 +108,6 @@ public sealed class JournalStore(UserStore store)
     public OperationJournal Save(OperationJournal state)
     {
         if (lease == null || !lease.CanWrite) throw new InvalidOperationException("작업 잠금 필요");
-        if (store.IsLive && state.Pending is { Kind: not "Register" })
-            throw new UnauthorizedAccessException("등록만 허용됩니다.");
         Validate(state);
         if (Read().Generation != state.Generation) throw new IOException("기록 세대 변경");
         var next = state with { Generation = checked(state.Generation + 1) };

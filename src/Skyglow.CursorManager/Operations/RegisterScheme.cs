@@ -19,7 +19,6 @@ public sealed class RegisterScheme
     public string Name => candidate.Name;
     public string Status { get; }
     public bool Allowed => Status == "미등록" && reader is ICursorRegistration;
-    public bool IsLive => store.IsLive;
 
     public static string Describe(CursorState state, Scheme candidate)
     {

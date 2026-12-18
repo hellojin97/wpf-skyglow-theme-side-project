@@ -27,13 +27,13 @@ public sealed class ApplyViewModel : INotifyPropertyChanged
     public string Title => Succeeded ? "작업 결과" : Locked ? "미완료 작업 확인" : candidate.Name + " 적용";
     public string ActionLabel => Locked ? "작업 전 상태로 복구" : "적용";
     public string CancelLabel => Succeeded ? "닫기" : Locked ? "나중에 결정" : "취소";
-    public string Impact => store.IsLive && !Succeeded
-        ? Locked ? "새 변경은 잠겨 있습니다. 등록 복구는 이번에 추가한 구성표와 사용하지 않는 설치 파일만 정리합니다. 활성 커서는 바뀌지 않습니다."
-                 : "등록만 가능합니다. Windows 커서 적용과 설정 복원은 잠겨 있습니다."
-        : Scope + (Succeeded ? "" : Storage.CopyCleanup.Notice);
-    private string Scope => Succeeded ? "닫기를 누르면 현재 설정을 다시 읽습니다." : Locked
+    private bool registrationPending;
+    public string Impact => Scope + (Succeeded ? "" : CopyCleanup.Notice);
+    private string Scope => Succeeded ? "닫기를 누르면 현재 설정을 다시 읽습니다." : registrationPending
+        ? "등록 복구는 이번에 추가한 구성표와 사용하지 않는 설치 파일만 정리합니다. 활성 커서는 바뀌지 않습니다."
+        : Locked
         ? "새 변경이 잠겼습니다. 현재 상태 유지는 설정을 쓰지 않고 작업을 종료합니다. 첫 적용 중단 시 작업 전 백업을 최초 설정으로 보존합니다. 복구는 현재 설정과 개인 커서 파일을 계정 전용으로 백업하고 아래 대상만 되돌립니다. 보류하면 조회와 미리보기만 가능합니다."
-        : "현재 계정의 이름과 17개 역할을 확인합니다. 사용 중인 커서 파일을 이 계정에만 백업하고 등록 목록은 유지합니다. 실패하면 앱이 바꾼 값만 되돌립니다.";
+        : "현재 계정의 커서 구성표 이름과 출처, 17개 역할을 변경합니다. 사용 중인 커서 파일은 이 계정에만 백업하며 등록 목록은 유지합니다. 실패하면 앱이 바꾼 값만 되돌립니다.";
 
     public ApplyViewModel(ICursorSettings reader,UserStore store,Scheme candidate)
     {
@@ -47,6 +47,7 @@ public sealed class ApplyViewModel : INotifyPropertyChanged
     {
         apply = null;
         recovery = null;
+        registrationPending = false;
         Difference = "";
         Locked = true;
         try
@@ -54,6 +55,7 @@ public sealed class ApplyViewModel : INotifyPropertyChanged
             var state = new JournalStore(store).Inspect();
             var current = reader.Read();
             Locked = state.Pending != null;
+            registrationPending = state.Pending?.Kind == "Register";
             if (Locked)
             {
                 var pending = new RecoveryService(reader,store,state,current);

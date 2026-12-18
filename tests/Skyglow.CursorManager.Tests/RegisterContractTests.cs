@@ -77,13 +77,12 @@ public sealed class RegisterContractTests : IDisposable
     }
 
     [Fact]
-    public async Task RegistrationCanOnlyWriteToAnIsolatedStore()
+    public async Task FakeRegistrationCannotAccessLiveStorage()
     {
         using var vm = new BrowseViewModel(fake);
         await vm.RefreshAsync();
         Assert.Throws<InvalidOperationException>(() => vm.Review(UserStore.Current));
         Assert.Equal(0,fake.Writes);
-        Assert.False(App.CanChangeActive);
     }
 
     [Fact]

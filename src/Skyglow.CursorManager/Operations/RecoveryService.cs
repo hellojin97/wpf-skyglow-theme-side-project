@@ -11,7 +11,7 @@ internal sealed class RecoveryService(ICursorSettings reader, UserStore store, O
     private readonly PendingOperation pending = review.Pending!;
     public bool CanResolve => pending.Kind == "Register"
         ? reader is ICursorRegistration
-        : !store.IsLive && reader is ICursorChanges;
+        : reader is ICursorChanges;
 
     private IEnumerable<ChangeItem> Targets => pending.Items.Where(i =>
         i.Status is Progress.Writing or Progress.Verified or Progress.Unresolved);
@@ -21,7 +21,9 @@ internal sealed class RecoveryService(ICursorSettings reader, UserStore store, O
         var before = snapshots.Read(pending.BeforeId);
         bool Target(string key) => Targets.Any(i => i.Key == key);
         return new Scheme(Source.Active,Target("Name") ? before.Name : current.Active.Name,
-            current.Active.Roles.Select((role,i) => Target(role.Key) ? snapshots.Resolve(before.Roles[i]) : role));
+            current.Active.Roles.Select((role,i) => Target(role.Key) ? snapshots.Resolve(before.Roles[i]) : role),
+            nameKind:Target("Name") ? before.NameKind : current.Active.NameKind,
+            schemeSource:Target("Scheme Source") ? before.SchemeSource : current.Active.SchemeSource);
     }
 
     public string Describe()
@@ -41,7 +43,7 @@ internal sealed class RecoveryService(ICursorSettings reader, UserStore store, O
         if (!CanResolve) return new(false,"읽기 전용");
         var journal = new JournalStore(store);
         var cleanup = new CopyCleanup(store,reader);
-        using var lease = pending.Kind == "Register" ? journal.AcquireRegistration() : journal.Acquire();
+        using var lease = journal.AcquireChange();
         var state = journal.Inspect();
         bool Unchanged() => RegisterScheme.Fingerprint(reader.Read()) == RegisterScheme.Fingerprint(current);
         if (state.Generation != review.Generation || state.Pending?.Id != pending.Id ||
@@ -62,7 +64,7 @@ internal sealed class RecoveryService(ICursorSettings reader, UserStore store, O
             return cleanup.AfterSuccess("등록 전 상태로 복구했습니다.");
         }
 
-        if (store.IsLive || reader is not ICursorChanges writer) return new(false,"적용 및 복원 잠금");
+        if (reader is not ICursorChanges writer) return new(false,"적용 및 복원 잠금");
         var backup = snapshots.Capture(current.Active);
         state = journal.Save(state with { Pending = pending with { RecoveryId = backup.Id } });
         if (!Unchanged() || Describe() != approvedDiff)
@@ -78,11 +80,11 @@ internal sealed class RecoveryService(ICursorSettings reader, UserStore store, O
                 var old = ApplyScheme.Value(current.Active,item.Key);
                 var next = ApplyScheme.Value(desired,item.Key);
                 if (old == next) continue;
-                if (ApplyScheme.Value(reader.Read().Active,item.Key) != old)
+                if (writer.ReadActiveValue(item.Key) != old)
                     throw new IOException("외부 변경");
                 attempted.Push((old,next));
                 writer.Replace(old,next);
-                if (ApplyScheme.Value(reader.Read().Active,item.Key) != next)
+                if (writer.ReadActiveValue(item.Key) != next)
                     throw new IOException("복구 확인 실패");
             }
             writer.Reload();
@@ -101,16 +103,23 @@ internal sealed class RecoveryService(ICursorSettings reader, UserStore store, O
             {
                 try
                 {
-                    var value = ApplyScheme.Value(reader.Read().Active,old.Key);
+                    var value = writer.ReadActiveValue(old.Key);
                     if (value == old) continue;
                     if (value != next) throw new IOException();
-                    var restore = old.Key == "Name" ? old : snapshots.Resolve(old);
+                    var restore = snapshots.Resolve(old);
                     writer.Replace(next,restore);
-                    if (ApplyScheme.Value(reader.Read().Active,old.Key) != restore) throw new IOException();
+                    if (writer.ReadActiveValue(old.Key) != restore) throw new IOException();
                 }
                 catch (Exception ex) when (ChangeCoordinator.Expected(ex)) { unresolved.Add(old.Key); }
             }
-            try { writer.Reload(); }
+            try
+            {
+                writer.Reload();
+                var reloaded = reader.Read().Active;
+                foreach (var (old,_) in attempted)
+                    if (ApplyScheme.Value(reloaded,old.Key) != snapshots.Resolve(old) && !unresolved.Contains(old.Key))
+                        unresolved.Add(old.Key);
+            }
             catch (Exception ex) when (ChangeCoordinator.Expected(ex)) { unresolved.Add("다시 읽기"); }
             string detail = unresolved.Count > 0 ? " · 미복구 " + string.Join(", ",unresolved) : "";
             return new(false,"복구 실패" + detail + " · 백업을 보존했습니다. 차이를 확인하고 다시 시도해 주세요.");

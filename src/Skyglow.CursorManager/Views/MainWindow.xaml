@@ -100,7 +100,7 @@
             <StackPanel Margin="28,24,28,20">
                 <DockPanel>
                     <Border DockPanel.Dock="Right" Background="#E0E9FE" CornerRadius="12" Padding="12,5" VerticalAlignment="Center">
-                        <TextBlock Text="등록만 가능  ·  적용 및 복원 잠김" Foreground="#214EB3" FontWeight="SemiBold"/>
+                        <TextBlock Text="승인 후 변경" Foreground="#214EB3" FontWeight="SemiBold"/>
                     </Border>
                     <TextBlock Text="커서 미리보기" FontSize="25" FontWeight="Bold"/>
                 </DockPanel>

@@ -42,7 +42,6 @@ public sealed class UserStore
 
     internal void EnsurePrivateRoot()
     {
-        if (IsLive) throw new UnauthorizedAccessException();
         var directory = Directory.CreateDirectory(Root);
         var acl = new DirectorySecurity();
         acl.SetAccessRuleProtection(true,false);

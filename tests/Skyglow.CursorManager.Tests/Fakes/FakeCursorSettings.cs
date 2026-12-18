@@ -29,7 +29,7 @@ public sealed class FakeCursorSettings : ICursorSettings, ICursorChanges
     public void ExternalChange(string key, string? raw)
     {
         var active = new Scheme(Source.Active, State.Active.Name, State.Active.Roles.Select(r =>
-            r.Key == key ? new RoleBinding(key, raw == null ? null : RegistryValueKind.String, raw) : r));
+            r.Key == key ? new RoleBinding(key, raw == null ? null : RegistryValueKind.String, raw) : r),nameKind:State.Active.NameKind,schemeSource:State.Active.SchemeSource);
         State = State with { Active = active };
     }
 
@@ -57,6 +57,7 @@ public sealed class FakeCursorSettings : ICursorSettings, ICursorChanges
     }
 
     public int Reloads { get; private set; }
+    public RoleBinding ReadActiveValue(string key) => Operations.ApplyScheme.Value(Read().Active,key);
     public Action<string>? AfterChange { get; set; }
 
     public void Replace(RoleBinding expected, RoleBinding next)
@@ -65,21 +66,30 @@ public sealed class FakeCursorSettings : ICursorSettings, ICursorChanges
         var active = State.Active;
         if (next.Key == "Name")
         {
-            if (active.Name != expected.Raw) throw new IOException();
-            State = State with { Active = new Scheme(Source.Active,next.Raw!,active.Roles) };
+            if (active.NameKind != expected.Kind || active.Name != (expected.Raw ?? "")) throw new IOException();
+            State = State with { Active = new Scheme(Source.Active,next.Raw ?? "",active.Roles,
+                nameKind:next.Kind,schemeSource:active.SchemeSource) };
+        }
+        else if (next.Key == "Scheme Source")
+        {
+            if (active.SchemeSource?.ToString() != expected.Raw) throw new IOException();
+            State = State with { Active = new Scheme(Source.Active,active.Name,active.Roles,
+                nameKind:active.NameKind,schemeSource:next.Raw == null ? null : int.Parse(next.Raw)) };
         }
         else
         {
             if (!active.Roles.Contains(expected)) throw new IOException();
             State = State with { Active = new Scheme(Source.Active,active.Name,
-                active.Roles.Select(r => r.Key == next.Key ? next : r)) };
+                active.Roles.Select(r => r.Key == next.Key ? next : r),nameKind:active.NameKind,schemeSource:active.SchemeSource) };
         }
         AfterChange?.Invoke(next.Key);
     }
 
+    public Action? AfterReload { get; set; }
     public void Reload()
     {
         Attempt("Reload");
         Reloads++;
+        AfterReload?.Invoke();
     }
 }

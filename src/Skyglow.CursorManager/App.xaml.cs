@@ -16,12 +16,12 @@ public partial class App : Application
         MainWindow.Show();
     }
 
-    public static ICursorSettings WindowsSettings() => new SchemeRegistration();
+    public static ICursorSettings WindowsSettings() => new ActiveCursorSettings();
     public static bool CanChangeActive => WindowsSettings() is ICursorChanges;
 
     public static ICursorSettings Connect(ICursorSettings reader, UserStore store)
     {
-        if (store.IsLive != (reader is CursorReader or SchemeRegistration) || store.IsLive && reader is ICursorChanges)
+        if (store.IsLive != (reader is CursorReader or SchemeRegistration or ActiveCursorSettings))
             throw new InvalidOperationException("실제 설정과 시험 저장소를 함께 사용할 수 없습니다.");
         return reader;
     }

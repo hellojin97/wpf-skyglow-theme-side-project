@@ -39,12 +39,13 @@ public sealed class RestoreSettings
             (copied.Length == 0 ? "" : "\n원본 대신 백업 사본 사용  " + string.Join(", ",copied)) +
             "\n" + ApplyScheme.Describe(current.Active,target);
         Blocked = current.Active.Error != null ? "현재 설정을 확인해 주세요."
-            : changed.Length == 0 && current.Active.Name == target.Name ? "현재 설정과 같습니다."
-            : store.IsLive || reader is not ICursorChanges ? "읽기 전용 · Windows 복원이 잠겨 있습니다." : null;
+            : ApplyScheme.Values(current.Active).SequenceEqual(ApplyScheme.Values(target)) ? "현재 설정과 같습니다."
+            : reader is not ICursorChanges ? "읽기 전용 · Windows 복원이 잠겨 있습니다." : null;
     }
 
     private Scheme Resolve(Snapshot saved) =>
-        new(Source.Active,saved.Name,saved.Roles.Select(snapshots.Resolve));
+        new(Source.Active,saved.Name,saved.Roles.Select(snapshots.Resolve),
+            nameKind:saved.NameKind,schemeSource:saved.SchemeSource);
 
     internal ChangeResult Execute()
     {
@@ -52,7 +53,7 @@ public sealed class RestoreSettings
         void VerifyTarget()
         {
             var latest = Resolve(snapshots.Read(Id));
-            if (latest.Name != target.Name || !latest.Roles.SequenceEqual(target.Roles))
+            if (!ApplyScheme.Values(latest).SequenceEqual(ApplyScheme.Values(target)))
                 throw new InvalidDataException("복원 대상이 바뀌었습니다.");
         }
         return new ActiveChange(reader,store,approved,target,writer).Execute("Restore",VerifyTarget,generation);

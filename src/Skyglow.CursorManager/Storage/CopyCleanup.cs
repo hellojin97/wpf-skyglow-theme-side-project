@@ -20,7 +20,6 @@ internal sealed class CopyCleanup(UserStore store, ICursorSettings reader)
 
     public ChangeResult AfterSuccess(string message)
     {
-        if (store.IsLive) return new(true,message);
         // Called with the account lease held, strictly after the completion record is committed.
         bool incomplete = false;
         try

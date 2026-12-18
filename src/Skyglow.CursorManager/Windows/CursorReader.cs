@@ -7,7 +7,7 @@ namespace Skyglow.CursorManager.Windows;
 
 public sealed class CursorReader : ICursorSettings
 {
-    private const string ActivePath = @"Control Panel\Cursors";
+    internal const string ActivePath = @"Control Panel\Cursors";
     private const string SystemPath = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Control Panel\Cursors\Schemes";
     private const RegistryValueOptions Raw = RegistryValueOptions.DoNotExpandEnvironmentNames;
 
@@ -19,22 +19,42 @@ public sealed class CursorReader : ICursorSettings
         ReadList(Registry.CurrentUser,ActivePath + @"\Schemes",Source.User,list,warnings);
         using var active = Registry.CurrentUser.OpenSubKey(ActivePath);
         if (active == null) throw new IOException("현재 설정을 읽을 수 없습니다.");
-        var roles = RoleBinding.Keys.Select(key =>
-        {
-            try
-            {
-                object? value = active.GetValue(key,null,Raw);
-                if (value == null) return new RoleBinding(key,null,null);
-                return Bind(key,active.GetValueKind(key),value as string);
-            }
-            catch (Exception e) when (ReadFailure(e))
-            {
-                return new RoleBinding(key,null,null,Error: $"{key} 조회 실패");
-            }
-        });
-        var current = new Scheme(Source.Active,active.GetValue("",null,Raw) as string ?? "",roles);
+        var name = ReadValue(active,"Name");
+        var source = ReadValue(active,"Scheme Source");
+        var current = new Scheme(Source.Active,name.Raw ?? "",RoleBinding.Keys.Select(k => ReadValue(active,k)),
+            name.Error ?? source.Error,name.Kind,source.Raw == null ? null : int.Parse(source.Raw,System.Globalization.CultureInfo.InvariantCulture));
         if (current.Error != null) warnings.Add(current.Error);
         return new(current,list,warnings.Count == 0 ? null : string.Join(" / ",warnings.Distinct()));
+    }
+
+    internal static RoleBinding ReadValue(RegistryKey key,string field)
+    {
+        try
+        {
+            var name = field == "Name" ? "" : field;
+            var raw = key.GetValue(name,null,Raw);
+            if (raw == null)
+            {
+                if (key.GetValueNames().Contains(name,StringComparer.OrdinalIgnoreCase)) throw new InvalidDataException();
+                return new(field,null,null);
+            }
+            var kind = key.GetValueKind(name);
+            if (field == "Scheme Source" && kind == RegistryValueKind.DWord && raw is int source)
+                return new(field,kind,source.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            if (kind is not (RegistryValueKind.String or RegistryValueKind.ExpandString) ||
+                raw is not string value || field == "Scheme Source") throw new InvalidDataException();
+            return field == "Name" ? new(field,kind,value) : Bind(field,kind,value);
+        }
+        catch (Exception e) when (ReadFailure(e))
+        {
+            return new(field,null,null,Error: $"{field} 조회 실패");
+        }
+    }
+
+    internal static RoleBinding ReadActiveValue(string field)
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(ActivePath) ?? throw new IOException("커서 설정 조회 실패");
+        return ReadValue(key,field);
     }
 
     private static void ReadList(RegistryKey hive, string path, Source origin,

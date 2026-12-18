@@ -9,9 +9,10 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        var reader = Connect(new CursorReader(), UserStore.Current);
+        var store = UserStore.Current;
+        var reader = Connect(new CursorReader(), store);
         var vm = new ViewModels.BrowseViewModel(reader, !SystemParameters.ClientAreaAnimation);
-        MainWindow = new Views.MainWindow(vm);
+        MainWindow = new Views.MainWindow(vm,store);
         MainWindow.Show();
     }
 

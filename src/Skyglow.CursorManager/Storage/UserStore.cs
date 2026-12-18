@@ -8,6 +8,10 @@ public sealed class UserStore
     private readonly string root;
     private readonly string owner;
     public bool IsLive { get; }
+    public string Root => Path.GetDirectoryName(Resolve("", "state.json"))!;
+    internal string Owner => owner;
+    internal string JournalFile(string file) => Resolve("",file);
+    internal string AssetFile(string version,string file) => Resolve(Path.Combine("assets",Segment(version)),file);
 
     private static string Account()
     {

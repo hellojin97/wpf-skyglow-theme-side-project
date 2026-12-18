@@ -100,10 +100,12 @@
                 </DockPanel>
                 <TextBlock Text="구성표를 선택해도 Windows 커서는 바뀌지 않습니다." Foreground="#52627A" Margin="0,5,0,20"/>
                 <Grid Margin="0,0,0,16">
-                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <Button x:Name="Classic" Content="Classic" Margin="0,0,4,0"/>
-                    <Button x:Name="Pulse" Grid.Column="1" Content="Blue Pulse" Margin="4,0,16,0"/>
+                    <Button x:Name="Pulse" Grid.Column="1" Content="Blue Pulse" Margin="4,0,10,0"/>
                     <Button x:Name="Playback" Grid.Column="2" Content="{Binding PlaybackLabel}" IsEnabled="{Binding CanPlay}" Width="100"/>
+                    <Button x:Name="ReviewRegistration" Grid.Column="3" Content="등록 정보" Margin="8,0,0,0"
+                            Background="#172749" Foreground="White" IsEnabled="{Binding CanReview, FallbackValue=False}"/>
                 </Grid>
                 <Border CornerRadius="16" Padding="22,18">
                     <Border.Background>

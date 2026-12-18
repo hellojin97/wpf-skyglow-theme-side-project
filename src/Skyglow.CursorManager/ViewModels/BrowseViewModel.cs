@@ -4,6 +4,8 @@ using System.IO;
 using System.Windows.Media.Imaging;
 using Skyglow.CursorManager.Cursors;
 using Skyglow.CursorManager.Windows;
+using Skyglow.CursorManager.Storage;
+using Skyglow.CursorManager.Operations;
 
 namespace Skyglow.CursorManager.ViewModels;
 
@@ -86,10 +88,33 @@ public sealed class BrowseViewModel(ICursorSettings reader, bool reducedMotion =
         {
             if (Busy) return "불러오는 중…";
             if (candidate == null || state == null || previewWarning != null) return "확인 불가";
-            var named = List.Where(s => string.Equals(s.Name,candidate.Name,StringComparison.OrdinalIgnoreCase)).ToArray();
-            if (named.Length == 0) return state.Warning == null ? "미등록" : "확인 필요";
-            return named.All(s => s.SameRoles(candidate)) ? "등록됨" : "이름 충돌";
+            return RegisterScheme.Describe(state,candidate).Split(" · ")[0];
         }
+    }
+
+    public bool CanReview => !disposed && !Busy && state != null && candidate != null && previewWarning == null;
+
+    public RegisterViewModel Review(UserStore store)
+    {
+        if (!CanReview) throw new InvalidOperationException("먼저 구성표를 확인해 주세요.");
+        return new RegisterViewModel(new RegisterScheme(reader,store,state!,candidate!,
+            Tiles.Select(t => t.Asset).ToArray()),RefreshRegistrationAsync);
+    }
+
+    private async Task RefreshRegistrationAsync()
+    {
+        if (disposed) return;
+        try
+        {
+            var current = await Task.Run(reader.Read);
+            if (!disposed) state = current;
+        }
+        catch (Exception e) when (ChangeCoordinator.Expected(e))
+        {
+            state = null;
+            previewWarning = "목록 조회 실패 · 다시 읽기를 눌러 주세요.";
+        }
+        if (!disposed) Notify();
     }
 
     public Task RefreshAsync() => LoadAsync(Pulse,true);

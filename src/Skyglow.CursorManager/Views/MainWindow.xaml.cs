@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Skyglow.CursorManager.ViewModels;
+using Skyglow.CursorManager.Storage;
 
 namespace Skyglow.CursorManager.Views;
 
@@ -10,7 +11,7 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMilliseconds(16) };
     private readonly BrowseViewModel vm;
 
-    public MainWindow(BrowseViewModel model)
+    public MainWindow(BrowseViewModel model, UserStore store)
     {
         InitializeComponent();
         vm = model;
@@ -27,6 +28,11 @@ public partial class MainWindow : Window
         Pulse.Click += async (_,_) => await vm.SelectAsync(true);
         Playback.Click += (_,_) => vm.TogglePlayback();
         Retry.Click += async (_,_) => await vm.RefreshAsync();
+        ReviewRegistration.Click += (_,_) =>
+        {
+            if (vm.CanReview)
+                new ConfirmChange(vm.Review(store)) { Owner = this }.ShowDialog();
+        };
         Details.Click += (_,_) => MessageBox.Show(this, string.Join(Environment.NewLine,vm.ActiveRoles),
             vm.ActiveName, MessageBoxButton.OK,MessageBoxImage.Information);
         StateChanged += (_,_) => UpdateControls();

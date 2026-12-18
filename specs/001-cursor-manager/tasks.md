@@ -70,20 +70,20 @@ description: "Skyglow Cursor Manager MVP 구현 작업"
 
 ### 시험
 
-- [ ] T021 [P] [US2] `tests/Skyglow.CursorManager.Tests/RegisterContractTests.cs`에서 등록 확인 창의 대상ㆍ영향ㆍ취소ㆍ기본 초점과 동일 등록ㆍ다른 경로ㆍ이름 충돌 안내를 검증함
-- [ ] T022 [P] [US2] `tests/Skyglow.CursorManager.Tests/JournalTests.cs`에서 세대 교체 중단ㆍ잘못된 형식ㆍ손상ㆍ권한 부족ㆍ상이한 계정ㆍ동시 요청의 쓰기 차단을 시험함
-- [ ] T023 [P] [US2] `tests/Skyglow.CursorManager.Tests/RegistrationFailureTests.cs`에서 복사 실패ㆍ선행 백업 실패ㆍ등록 직전 외부 변경ㆍ부분 실패ㆍ롤백 실패를 주입하고 원래 상태와 남은 항목을 대조함
+- [X] T021 [P] [US2] `tests/Skyglow.CursorManager.Tests/RegisterContractTests.cs`에서 등록 확인 창의 대상ㆍ영향ㆍ취소ㆍ기본 초점과 동일 등록ㆍ다른 경로ㆍ이름 충돌 안내를 검증함
+- [X] T022 [P] [US2] `tests/Skyglow.CursorManager.Tests/JournalTests.cs`에서 세대 교체 중단ㆍ잘못된 형식ㆍ손상ㆍ권한 부족ㆍ상이한 계정ㆍ동시 요청의 쓰기 차단을 시험함
+- [X] T023 [P] [US2] `tests/Skyglow.CursorManager.Tests/RegistrationFailureTests.cs`에서 복사 실패ㆍ선행 백업 실패ㆍ등록 직전 외부 변경ㆍ부분 실패ㆍ롤백 실패를 주입하고 원래 상태와 남은 항목을 대조함
 
 ### 구현
 
-- [ ] T024 [US2] `src/Skyglow.CursorManager/Storage/OperationJournal.cs`에서 세대와 실행 상태를 모델링함(data-model.md — 상태 기록.형식 버전ㆍ상태 기록.세대ㆍ상태 기록.최초 IDㆍ상태 기록.직전 IDㆍ상태 기록.진행 중 작업)
-- [ ] T025 [US2] `src/Skyglow.CursorManager/Operations/PendingOperation.cs`에서 항목별 쓰기 전후 기록을 구현함(data-model.md — 진행 중 작업.작업 IDㆍ진행 중 작업.종류ㆍ진행 중 작업.승인한 차이ㆍ진행 중 작업.변경 전 IDㆍ진행 중 작업.예상 결과ㆍ진행 중 작업.항목별 진행 상태)
-- [ ] T026 [US2] `src/Skyglow.CursorManager/Storage/JournalStore.cs`에서 같은 폴더에서 임시 기록 쓰기ㆍ디스크 반영ㆍ재검증ㆍ최초 이동ㆍ교체와 이전 세대 보존을 구현함
-- [ ] T027 [US2] `src/Skyglow.CursorManager/Operations/ChangeCoordinator.cs`에서 계정별 단일 작업ㆍ승인 재검사ㆍ선행 백업ㆍ결과 확인을 구현하고 역순 롤백 직전 값을 대조해 외부 변경과 확인 불가 항목을 보존ㆍ보고함
-- [ ] T028 [US2] `src/Skyglow.CursorManager/Storage/RegistrationBackup.cs`에서 등록 전 상태와 새 파일의 복구 범위를 구현함(data-model.md — 등록 백업.대상 구성표 값의 존재 여부ㆍ등록 백업.종류ㆍ등록 백업.원문ㆍ등록 백업.이번에 추가할 파일 목록)
-- [ ] T029 [US2] `src/Skyglow.CursorManager/Operations/RegisterScheme.cs`에서 이름과 17개 내용으로 중복ㆍ충돌을 판정하고 버전별 원본 복사와 등록만 수행하며 활성 설정 다시 읽기를 호출하지 않음
-- [ ] T030 [US2] `src/Skyglow.CursorManager/Views/ConfirmChange.xaml`에서 대상ㆍ차이ㆍ사본 생성 및 정리ㆍ복구 범위를 표시하고 취소 기본 초점ㆍEscㆍ진행 중 종료 보류를 구현함
-- [ ] T031 [US2] `src/Skyglow.CursorManager/ViewModels/RegisterViewModel.cs`에서 등록 명령과 확인 창을 `src/Skyglow.CursorManager/Views/MainWindow.xaml`에 연결하고 대역에서 성공 후 목록만 갱신되는지 확인함
+- [X] T024 [US2] `src/Skyglow.CursorManager/Storage/OperationJournal.cs`에서 세대와 실행 상태를 모델링함(data-model.md — 상태 기록.형식 버전ㆍ상태 기록.세대ㆍ상태 기록.최초 IDㆍ상태 기록.직전 IDㆍ상태 기록.진행 중 작업)
+- [X] T025 [US2] `src/Skyglow.CursorManager/Operations/PendingOperation.cs`에서 항목별 쓰기 전후 기록을 구현함(data-model.md — 진행 중 작업.작업 IDㆍ진행 중 작업.종류ㆍ진행 중 작업.승인한 차이ㆍ진행 중 작업.변경 전 IDㆍ진행 중 작업.예상 결과ㆍ진행 중 작업.항목별 진행 상태)
+- [X] T026 [US2] `src/Skyglow.CursorManager/Storage/JournalStore.cs`에서 같은 폴더에서 임시 기록 쓰기ㆍ디스크 반영ㆍ재검증ㆍ최초 이동ㆍ교체와 이전 세대 보존을 구현함
+- [X] T027 [US2] `src/Skyglow.CursorManager/Operations/ChangeCoordinator.cs`에서 계정별 단일 작업ㆍ승인 재검사ㆍ선행 백업ㆍ결과 확인을 구현하고 역순 롤백 직전 값을 대조해 외부 변경과 확인 불가 항목을 보존ㆍ보고함
+- [X] T028 [US2] `src/Skyglow.CursorManager/Storage/RegistrationBackup.cs`에서 등록 전 상태와 새 파일의 복구 범위를 구현함(data-model.md — 등록 백업.대상 구성표 값의 존재 여부ㆍ등록 백업.종류ㆍ등록 백업.원문ㆍ등록 백업.이번에 추가할 파일 목록)
+- [X] T029 [US2] `src/Skyglow.CursorManager/Operations/RegisterScheme.cs`에서 이름과 17개 내용으로 중복ㆍ충돌을 판정하고 버전별 원본 복사와 등록만 수행하며 활성 설정 다시 읽기를 호출하지 않음
+- [X] T030 [US2] `src/Skyglow.CursorManager/Views/ConfirmChange.xaml`에서 대상ㆍ차이ㆍ사본 생성 및 정리ㆍ복구 범위를 표시하고 취소 기본 초점ㆍEscㆍ진행 중 종료 보류를 구현함
+- [X] T031 [US2] `src/Skyglow.CursorManager/ViewModels/RegisterViewModel.cs`에서 등록 명령과 확인 창을 `src/Skyglow.CursorManager/Views/MainWindow.xaml`에 연결하고 대역에서 성공 후 목록만 갱신되는지 확인함
 - [ ] T032 [US2] `specs/001-cursor-manager/quickstart.md`에서 별도 승인된 격리 계정에서 Windows 자체 저장 형식ㆍ17개 순서ㆍ출처 값ㆍ경로 구분과 원상복구 결과를 대조하고 차이가 있으면 실제 쓰기를 차단함
 
 ## Phase 5: User Story 3 — 적용과 실패 시 자동 복구 (P1)

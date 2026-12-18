@@ -116,16 +116,16 @@ description: "Skyglow Cursor Manager MVP 구현 작업"
 
 ### 시험
 
-- [ ] T043 [P] [US4] `tests/Skyglow.CursorManager.Tests/RestoreContractTests.cs`에서 기록 없음ㆍ최초만 존재ㆍ두 시점 동일ㆍ현지 시각ㆍ역할 차이ㆍ사본 사용 예고ㆍ손상 안내ㆍ취소를 검증함
-- [ ] T044 [P] [US4] `tests/Skyglow.CursorManager.Tests/RestoreFlowTests.cs`에서 첫 적용 중단 후 최초 복원ㆍ개인 원본 삭제ㆍ수정ㆍ빈 값ㆍ값 없음ㆍ등록 목록 보존ㆍ복원 후 직전 전환ㆍ복원 부분 실패를 시험함
-- [ ] T045 [P] [US4] `tests/Skyglow.CursorManager.Tests/CopyRetentionTests.cs`에서 공유ㆍ참조 불명 사본 보존과 정리 실패 후 다음 승인 작업 성공 시 미사용 사본만 재시도하는지 검증함
+- [X] T043 [P] [US4] `tests/Skyglow.CursorManager.Tests/RestoreContractTests.cs`에서 기록 없음ㆍ최초만 존재ㆍ두 시점 동일ㆍ현지 시각ㆍ역할 차이ㆍ사본 사용 예고ㆍ손상 안내ㆍ취소를 검증함
+- [X] T044 [P] [US4] `tests/Skyglow.CursorManager.Tests/RestoreFlowTests.cs`에서 첫 적용 중단 후 최초 복원ㆍ개인 원본 삭제ㆍ수정ㆍ빈 값ㆍ값 없음ㆍ등록 목록 보존ㆍ복원 후 직전 전환ㆍ복원 부분 실패를 시험함
+- [X] T045 [P] [US4] `tests/Skyglow.CursorManager.Tests/CopyRetentionTests.cs`에서 공유ㆍ참조 불명 사본 보존과 정리 실패 후 다음 승인 작업 성공 시 미사용 사본만 재시도하는지 검증함
 
 ### 구현
 
-- [ ] T046 [US4] `src/Skyglow.CursorManager/Operations/RestoreSettings.cs`에서 대상 시점의 값 종류와 지정 여부를 복원하고 원본이 다르면 검증된 사본으로 연결한 뒤 결과와 직전 ID를 확인함
-- [ ] T047 [US4] `src/Skyglow.CursorManager/Storage/CopyCleanup.cs`에서 설정 성공과 정리 실패를 구분해 알리고 다음 승인 작업 성공 후 승인 범위에서 참조를 다시 확인해 미사용 사본 정리를 재시도하고 공통 `src/Skyglow.CursorManager/Operations/ChangeCoordinator.cs`에 연결함
-- [ ] T048 [US4] `src/Skyglow.CursorManager/ViewModels/RestoreViewModel.cs`에서 기록이 있는 후보와 현재 설정의 차이 및 사본 상태를 계산하고 공통 확인 창과 복원ㆍ정리 명령을 연결함
-- [ ] T049 [US4] `src/Skyglow.CursorManager/Views/RestoreView.xaml`에서 복원 선택 화면을 `src/Skyglow.CursorManager/Views/MainWindow.xaml`에 연결하고 재시작 후 두 후보의 독립 시험을 완료함
+- [X] T046 [US4] `src/Skyglow.CursorManager/Operations/RestoreSettings.cs`에서 대상 시점의 값 종류와 지정 여부를 복원하고 원본이 다르면 검증된 사본으로 연결한 뒤 결과와 직전 ID를 확인함
+- [X] T047 [US4] `src/Skyglow.CursorManager/Storage/CopyCleanup.cs`에서 설정 성공과 정리 실패를 구분해 알리고 다음 승인 작업 성공 후 승인 범위에서 참조를 다시 확인해 미사용 사본 정리를 재시도하고 공통 `src/Skyglow.CursorManager/Operations/ChangeCoordinator.cs`에 연결함
+- [X] T048 [US4] `src/Skyglow.CursorManager/ViewModels/RestoreViewModel.cs`에서 기록이 있는 후보와 현재 설정의 차이 및 사본 상태를 계산하고 공통 확인 창과 복원ㆍ정리 명령을 연결함
+- [X] T049 [US4] `src/Skyglow.CursorManager/Views/RestoreView.xaml`에서 복원 선택 화면을 `src/Skyglow.CursorManager/Views/MainWindow.xaml`에 연결하고 재시작 후 두 후보의 독립 시험을 완료함
 
 ## Phase 7: Polish & Cross-Cutting Concerns — 실제 연동과 인수 검증
 

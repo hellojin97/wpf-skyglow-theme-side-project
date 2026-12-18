@@ -27,9 +27,10 @@ public sealed class ApplyViewModel : INotifyPropertyChanged
     public string Title => Succeeded ? "작업 결과" : Locked ? "미완료 작업 확인" : candidate.Name + " 적용";
     public string ActionLabel => Locked ? "작업 전 상태로 복구" : "적용";
     public string CancelLabel => Succeeded ? "닫기" : Locked ? "나중에 결정" : "취소";
-    public string Impact => Succeeded ? "닫기를 누르면 현재 설정을 다시 읽습니다." : Locked
+    public string Impact => Scope + (Succeeded ? "" : Storage.CopyCleanup.Notice);
+    private string Scope => Succeeded ? "닫기를 누르면 현재 설정을 다시 읽습니다." : Locked
         ? "새 변경이 잠겼습니다. 현재 상태 유지는 설정을 쓰지 않고 작업을 종료합니다. 첫 적용 중단 시 작업 전 백업을 최초 설정으로 보존합니다. 복구는 현재 설정과 개인 커서 파일을 계정 전용으로 백업하고 아래 대상만 되돌립니다. 보류하면 조회와 미리보기만 가능합니다."
-        : "현재 계정의 이름과 17개 역할을 확인합니다. 사용 중인 커서 파일을 이 계정에만 백업하고 등록 목록과 기존 사본은 유지합니다. 실패하면 앱이 바꾼 값만 되돌립니다.";
+        : "현재 계정의 이름과 17개 역할을 확인합니다. 사용 중인 커서 파일을 이 계정에만 백업하고 등록 목록은 유지합니다. 실패하면 앱이 바꾼 값만 되돌립니다.";
 
     public ApplyViewModel(ICursorSettings reader,UserStore store,Scheme candidate)
     {

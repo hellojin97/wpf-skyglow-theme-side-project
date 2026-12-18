@@ -11,7 +11,7 @@ internal static class CheckpointPolicy
         {
             Pending = null,
             FirstId = op.Kind == "Apply" ? state.FirstId ?? op.BeforeId : state.FirstId,
-            PreviousId = !keep && op.Kind == "Apply" ? op.BeforeId : state.PreviousId
+            PreviousId = !keep && op.Kind is ("Apply" or "Restore") ? op.BeforeId : state.PreviousId
         };
     }
 }

@@ -94,6 +94,9 @@ public sealed class BrowseViewModel(ICursorSettings reader, bool reducedMotion =
 
     public bool Locked { get; private set; }
     public string ApplyLabel => Locked ? "미완료 작업 확인" : "적용 정보";
+    public bool CanRestore => !disposed && !Busy && !Locked && state != null;
+    public Task<RestoreViewModel> RestoreAsync(UserStore store) =>
+        Task.Run(() => new RestoreViewModel(reader,store));
     public bool CanInspect => !disposed && !Busy && (Locked || CanReview);
     public bool CanReview => !Locked && !disposed && !Busy && state != null && candidate != null && previewWarning == null;
 

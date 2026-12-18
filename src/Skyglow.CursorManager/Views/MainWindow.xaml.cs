@@ -34,6 +34,20 @@ public partial class MainWindow : Window
             finally { inspecting = false; }
         }
         ReviewApply.Click += async (_,_) => await InspectAsync();
+        ReviewRestore.Click += async (_,_) =>
+        {
+            if (!vm.CanRestore || inspecting) return;
+            inspecting = true;
+            try
+            {
+                var restore = await vm.RestoreAsync(store);
+                if (!IsVisible) return;
+                new RestoreView(restore) { Owner = this }.ShowDialog();
+                await vm.RefreshRegistrationAsync();
+                ReviewRestore.Focus();
+            }
+            finally { inspecting = false; }
+        };
         Loaded += async (_,_) =>
         {
             await vm.SetScaleAsync(VisualTreeHelper.GetDpi(this).DpiScaleX);

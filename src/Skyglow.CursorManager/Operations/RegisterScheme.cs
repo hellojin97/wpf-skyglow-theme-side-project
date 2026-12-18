@@ -86,7 +86,7 @@ public sealed class RegisterScheme
 
         var operation = new PendingOperation(id,"Register",approvedState,backup.Id,backup,
             steps.Select(s => s.Item).ToArray());
-        return new ChangeCoordinator(new JournalStore(store)).Run(operation,Unchanged,steps.ToArray());
+        return new ChangeCoordinator(new JournalStore(store),new CopyCleanup(store,reader)).Run(operation,Unchanged,steps.ToArray());
     }
 
     private static bool Exact(Scheme actual,Scheme expected) =>

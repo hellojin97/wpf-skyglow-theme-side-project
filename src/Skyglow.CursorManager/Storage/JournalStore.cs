@@ -26,7 +26,7 @@ public sealed class JournalStore(UserStore store)
             state.Pending is { } op && (op.Id == Guid.Empty || op.BeforeId == Guid.Empty ||
             op.Items is not { Length: > 0 } || op.Items.Any(i => i == null || !Enum.IsDefined(i.Status)) ||
             !(op.Kind == "Register" && op.BeforeId == op.Backup?.Id ||
-              op.Kind == "Apply" && op.Backup == null && op.Items.Select(i => i.Key)
+              op.Kind is ("Apply" or "Restore") && op.Backup == null && op.Items.Select(i => i.Key)
                   .SequenceEqual(new[] { "Name" }.Concat(Cursors.RoleBinding.Keys).Where(key => op.Items.Any(i => i.Key == key))))))
             throw new InvalidDataException("지원하지 않는 작업 기록");
         if (state.Owner != store.Owner) throw new UnauthorizedAccessException("계정 불일치");

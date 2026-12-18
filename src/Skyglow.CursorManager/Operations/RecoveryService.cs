@@ -37,6 +37,7 @@ internal sealed class RecoveryService(ICursorSettings reader, UserStore store, O
     {
         if (store.IsLive || reader is not ICursorChanges writer) return new(false,"읽기 전용");
         var journal = new JournalStore(store);
+        var cleanup = new CopyCleanup(store,reader);
         using var lease = journal.Acquire();
         var state = journal.Inspect();
         bool Unchanged() => RegisterScheme.Fingerprint(reader.Read()) == RegisterScheme.Fingerprint(current);
@@ -48,7 +49,7 @@ internal sealed class RecoveryService(ICursorSettings reader, UserStore store, O
         if (keep)
         {
             journal.Save(CheckpointPolicy.Complete(state,keep:true));
-            return new(true,"현재 설정을 유지했습니다.");
+            return cleanup.AfterSuccess("현재 설정을 유지했습니다.");
         }
 
         var backup = snapshots.Capture(current.Active);
@@ -61,7 +62,7 @@ internal sealed class RecoveryService(ICursorSettings reader, UserStore store, O
         {
             UndoRegistration(registration,writer);
             journal.Save(state with { Pending = null });
-            return new(true,"등록 전 상태로 복구했습니다.");
+            return cleanup.AfterSuccess("등록 전 상태로 복구했습니다.");
         }
 
         var desired = Desired();
@@ -86,7 +87,7 @@ internal sealed class RecoveryService(ICursorSettings reader, UserStore store, O
                 RegisterScheme.Fingerprint(actual with { Active = current.Active }) != RegisterScheme.Fingerprint(current))
                 throw new IOException("복구 결과 불일치");
             journal.Save(state with { Pending = null });
-            return new(true,"작업 전 상태로 복구했습니다.");
+            return cleanup.AfterSuccess("작업 전 상태로 복구했습니다.");
         }
         catch (Exception e) when (ChangeCoordinator.Expected(e))
         {

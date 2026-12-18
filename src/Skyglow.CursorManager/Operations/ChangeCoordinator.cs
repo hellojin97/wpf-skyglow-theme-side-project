@@ -7,7 +7,7 @@ public sealed record ChangeResult(bool Success, string Message);
 
 internal sealed record ChangeStep(ChangeItem Item, Action Write, Func<bool> Verify, Action Undo);
 
-internal sealed class ChangeCoordinator(JournalStore journal)
+internal sealed class ChangeCoordinator(JournalStore journal, CopyCleanup cleanup)
 {
     public ChangeResult Run(PendingOperation operation, Func<bool> approved, ChangeStep[] steps)
     {
@@ -49,7 +49,12 @@ internal sealed class ChangeCoordinator(JournalStore journal)
             stage = "다시 읽기 및 결과 확인";
             verifyAll?.Invoke();
             journal.Save(CheckpointPolicy.Complete(state));
-            return new(true,operation.Kind == "Apply" ? "적용 완료" : "등록 완료 · 현재 커서는 그대로 유지됩니다.");
+            return cleanup.AfterSuccess(operation.Kind switch
+            {
+                "Apply" => "적용 완료",
+                "Restore" => "복원 완료 · 복원 직전 설정을 새 직전 시점으로 보관했습니다.",
+                _ => "등록 완료 · 현재 커서는 그대로 유지됩니다."
+            });
         }
         catch (Exception ex) when (Expected(ex))
         {

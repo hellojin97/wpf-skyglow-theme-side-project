@@ -33,7 +33,7 @@ public sealed class SnapshotStore(UserStore store)
         }
     }
 
-    private string CopyPath(RoleBinding role) =>
+    internal string CopyPath(RoleBinding role) =>
         store.Copy(role.Sha256 ?? throw new InvalidDataException(role.Key),
             Path.GetExtension(role.Raw!).TrimStart('.').ToLowerInvariant());
 
@@ -68,6 +68,7 @@ public sealed class SnapshotStore(UserStore store)
                     }
                     Verify(temporary,role.Sha256,role.Key);
                     File.Move(temporary,copy);
+                    CopyCleanup.Track(store,copy);
                 }
                 finally { File.Delete(temporary); }
             }

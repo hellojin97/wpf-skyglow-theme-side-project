@@ -90,6 +90,8 @@
                 <StackPanel Grid.Row="2" Margin="0,14,6,0">
                     <Button x:Name="ReviewApply" Content="{Binding ApplyLabel}" Foreground="White" Background="#2356D3"
                             IsEnabled="{Binding CanInspect,FallbackValue=False}"/>
+                    <Button x:Name="ReviewRestore" Content="설정 복원" Margin="0,8,0,0" Foreground="White" Background="#30466B"
+                            IsEnabled="{Binding CanRestore,FallbackValue=False}"/>
                     <Button x:Name="Retry" Content="다시 읽기" Foreground="White" Background="#243754" Margin="0,8,0,0"/>
                 </StackPanel>
             </Grid>

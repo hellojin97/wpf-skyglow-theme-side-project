@@ -53,6 +53,9 @@ public sealed class UserStore
     }
 
     public string Asset(string version) => Resolve("assets", Segment(version));
+    internal string CopyMarker(string hash,string extension) =>
+        Resolve("copies",Path.GetFileName(Copy(hash,extension)) + ".owned");
+
     public string Copy(string hash, string extension)
     {
         if (hash.Length != 64 || !hash.All(Uri.IsHexDigit) || extension is not ("cur" or "ani"))

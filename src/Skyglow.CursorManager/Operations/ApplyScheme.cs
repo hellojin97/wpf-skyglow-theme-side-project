@@ -1,6 +1,7 @@
 using System.IO;
 using System.Text.Json;
 using Microsoft.Win32;
+using static Skyglow.CursorManager.Operations.ApplyScheme;
 using Skyglow.CursorManager.Cursors;
 using Skyglow.CursorManager.Storage;
 using Skyglow.CursorManager.Windows;
@@ -52,32 +53,42 @@ internal sealed class ApplyScheme(ICursorSettings reader, UserStore store, Curso
     public ChangeResult Execute()
     {
         if (Blocked != null || reader is not ICursorChanges writer) return new(false,Blocked ?? "변경 잠금");
+        return new ActiveChange(reader,store,approved,target!,writer).Execute("Apply",CheckFiles);
+    }
+}
+
+internal sealed class ActiveChange(ICursorSettings reader, UserStore store, CursorState approved,
+    Scheme target, ICursorChanges writer)
+{
+    public ChangeResult Execute(string kind,Action verifyFiles,long? generation = null)
+    {
         var journal = new JournalStore(store);
         using var lease = journal.Acquire();
         var state = journal.Read();
         var stamp = RegisterScheme.Fingerprint(approved);
-        if (state.Pending != null || RegisterScheme.Fingerprint(reader.Read()) != stamp)
+        if (state.Pending != null || generation.HasValue && state.Generation != generation || RegisterScheme.Fingerprint(reader.Read()) != stamp)
             return new(false,"설정이 바뀌었습니다. 다시 확인해 주세요.");
 
-        CheckFiles();
+        verifyFiles();
         var snapshots = new SnapshotStore(store);
         var before = snapshots.Capture(approved.Active);
-        var steps = Values(approved.Active).Zip(Values(target!))
+        var steps = Values(approved.Active).Zip(Values(target))
             .Where(pair => pair.First != pair.Second)
-            .Select(pair => Step(pair.First,pair.Second,writer,snapshots)).ToArray();
-        var operation = new PendingOperation(Guid.NewGuid(),"Apply",stamp,before.Id,null,
+            .Select(pair => Step(pair.First,pair.Second,snapshots)).ToArray();
+        if (steps.Length == 0) return new(false,"현재 설정과 같습니다.");
+        var operation = new PendingOperation(Guid.NewGuid(),kind,stamp,before.Id,null,
             steps.Select(s => s.Item).ToArray());
         if (RegisterScheme.Fingerprint(reader.Read()) != stamp)
             return new(false,"백업 도중 설정이 바뀌었습니다. 다시 확인해 주세요.");
         SnapshotStore.VerifySources(before);
-        CheckFiles();
+        verifyFiles();
 
         void VerifyResult()
         {
             writer.Reload();
-            CheckFiles();
+            verifyFiles();
             var actual = reader.Read();
-            if (!Values(actual.Active).SequenceEqual(Values(target!)) ||
+            if (!Values(actual.Active).SequenceEqual(Values(target)) ||
                 RegisterScheme.Fingerprint(actual with { Active = approved.Active }) != stamp)
                 throw new IOException();
         }
@@ -94,10 +105,10 @@ internal sealed class ApplyScheme(ICursorSettings reader, UserStore store, Curso
             }
         }
 
-        return new ChangeCoordinator(journal).RunLocked(state,operation,steps,VerifyResult,VerifyRollback);
+        return new ChangeCoordinator(journal,new CopyCleanup(store,reader)).RunLocked(state,operation,steps,VerifyResult,VerifyRollback);
     }
 
-    private ChangeStep Step(RoleBinding old,RoleBinding next,ICursorChanges writer,SnapshotStore snapshots)
+    private ChangeStep Step(RoleBinding old,RoleBinding next,SnapshotStore snapshots)
     {
         RoleBinding Current() => Value(reader.Read().Active,next.Key);
         bool attempted = false;

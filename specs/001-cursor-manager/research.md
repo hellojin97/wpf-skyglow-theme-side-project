@@ -35,7 +35,7 @@
 - 경과 시간으로 프레임을 선택하고 [화면 배율](https://learn.microsoft.com/en-us/dotnet/api/system.windows.media.visualtreehelper.getdpi?view=windowsdesktop-10.0) 변경 시 32ㆍ48ㆍ64픽셀 후보 중 필요한 크기를 다시 선택함
 - 선택 해제ㆍ창 종료 시 재생 예약과 소유한 커서ㆍ그리기 자원을 해제함
 - **대안** GIF 대체는 실제 원본과 재생 결과가 달라질 수 있어 제외함
-- Windows 11에서 알파 경계ㆍ프레임 순서ㆍ실제 표시 크기를 대조하기 전까지 렌더링 성공으로 판정하지 않음
+- 원본 기준 프레임과 배율별 렌더링 결과를 자동 대조하고 Windows 11의 실제 표시와 움직임은 역할별로 수동 확인함
 
 ## 백업과 중단 복구
 

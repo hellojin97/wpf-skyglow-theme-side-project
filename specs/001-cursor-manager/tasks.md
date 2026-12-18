@@ -52,7 +52,7 @@ description: "Skyglow Cursor Manager MVP 구현 작업"
 ### 시험
 
 - [ ] T014 [P] [US1] `tests/Skyglow.CursorManager.Tests/BrowseContractTests.cs`에서 contracts/ui.md 기본 화면에 따라 선택ㆍ등록ㆍ활성ㆍ사용자 지정ㆍ빈 목록ㆍ부분 조회 실패ㆍ재시도 표시를 검증함
-- [ ] T015 [P] [US1] `tests/Skyglow.CursorManager.Tests/PreviewTests.cs`에서 두 구성표의 역할 매핑ㆍ손상된 원본ㆍ프레임 순서와 간격ㆍ동작 줄이기ㆍ빠른 선택 전환을 시험함
+- [ ] T015 [P] [US1] `tests/Skyglow.CursorManager.Tests/PreviewTests.cs`에서 34개 조합의 파일 해시ㆍ역할 설정과 배율별 렌더링 결과를 원본 기준과 자동 대조하고 손상ㆍ프레임 순서와 간격ㆍ동작 줄이기ㆍ빠른 선택 전환을 시험함
 
 ### 구현
 
@@ -79,7 +79,7 @@ description: "Skyglow Cursor Manager MVP 구현 작업"
 - [ ] T024 [US2] `src/Skyglow.CursorManager/Storage/OperationJournal.cs`에서 세대와 실행 상태를 모델링함(data-model.md — 상태 기록.형식 버전ㆍ상태 기록.세대ㆍ상태 기록.최초 IDㆍ상태 기록.직전 IDㆍ상태 기록.진행 중 작업)
 - [ ] T025 [US2] `src/Skyglow.CursorManager/Operations/PendingOperation.cs`에서 항목별 쓰기 전후 기록을 구현함(data-model.md — 진행 중 작업.작업 IDㆍ진행 중 작업.종류ㆍ진행 중 작업.승인한 차이ㆍ진행 중 작업.변경 전 IDㆍ진행 중 작업.예상 결과ㆍ진행 중 작업.항목별 진행 상태)
 - [ ] T026 [US2] `src/Skyglow.CursorManager/Storage/JournalStore.cs`에서 같은 폴더에서 임시 기록 쓰기ㆍ디스크 반영ㆍ재검증ㆍ최초 이동ㆍ교체와 이전 세대 보존을 구현함
-- [ ] T027 [US2] `src/Skyglow.CursorManager/Operations/ChangeCoordinator.cs`에서 계정별 단일 작업ㆍ승인 상태 재검사ㆍ선행 백업ㆍ항목별 결과 확인ㆍ외부 수정 보호ㆍ역순 롤백과 복구 결과를 공통 처리함
+- [ ] T027 [US2] `src/Skyglow.CursorManager/Operations/ChangeCoordinator.cs`에서 계정별 단일 작업ㆍ승인 재검사ㆍ선행 백업ㆍ결과 확인을 구현하고 역순 롤백 직전 값을 대조해 외부 변경과 확인 불가 항목을 보존ㆍ보고함
 - [ ] T028 [US2] `src/Skyglow.CursorManager/Storage/RegistrationBackup.cs`에서 등록 전 상태와 새 파일의 복구 범위를 구현함(data-model.md — 등록 백업.대상 구성표 값의 존재 여부ㆍ등록 백업.종류ㆍ등록 백업.원문ㆍ등록 백업.이번에 추가할 파일 목록)
 - [ ] T029 [US2] `src/Skyglow.CursorManager/Operations/RegisterScheme.cs`에서 이름과 17개 내용으로 중복ㆍ충돌을 판정하고 버전별 원본 복사와 등록만 수행하며 활성 설정 다시 읽기를 호출하지 않음
 - [ ] T030 [US2] `src/Skyglow.CursorManager/Views/ConfirmChange.xaml`에서 대상ㆍ차이ㆍ사본 생성 및 정리ㆍ복구 범위를 표시하고 취소 기본 초점ㆍEscㆍ진행 중 종료 보류를 구현함
@@ -95,16 +95,16 @@ description: "Skyglow Cursor Manager MVP 구현 작업"
 ### 시험
 
 - [ ] T033 [P] [US3] `tests/Skyglow.CursorManager.Tests/ApplyContractTests.cs`에서 미등록 차단ㆍ적용 직전 불일치ㆍ중복 요청ㆍ권한 거절ㆍ취소ㆍ복구 실패 안내와 재시도 명령을 검증함
-- [ ] T034 [P] [US3] `tests/Skyglow.CursorManager.Tests/RecoveryTests.cs`에서 쓰기와 상태 확정 단계별 중단ㆍ외부 변경ㆍ현재 유지ㆍ작업 전 복구ㆍ결정 보류ㆍ재시도 실패를 주입함
+- [ ] T034 [P] [US3] `tests/Skyglow.CursorManager.Tests/RecoveryTests.cs`에서 단계별 중단ㆍ보류ㆍ복구 실패를 주입하고 외부 수정 보존과 첫 적용 중단 후 현재 유지ㆍ재시작 시 최초 ID 보존과 직전 ID 미생성을 검증함
 - [ ] T035 [P] [US3] `tests/Skyglow.CursorManager.Tests/SnapshotTests.cs`에서 개인 파일 누락ㆍ복사 도중 변경ㆍ손상된 사본ㆍ세대 교체 실패ㆍ두 복원 ID의 전환 조건을 검증함
 
 ### 구현
 
 - [ ] T036 [US3] `src/Skyglow.CursorManager/Storage/Snapshot.cs`에서 활성 상태를 표현함(data-model.md — 스냅샷.고유 IDㆍ스냅샷.기록 시각(UTC)ㆍ스냅샷.활성 이름ㆍ스냅샷.역할별 값ㆍ스냅샷.사본 참조)
 - [ ] T037 [US3] `src/Skyglow.CursorManager/Storage/SnapshotStore.cs`에서 현재 계정 전용 개인 사본의 복사 전후 해시와 복원 가능성을 확인하고 실패 시 변경을 차단함
-- [ ] T038 [US3] `src/Skyglow.CursorManager/Operations/CheckpointPolicy.cs`에서 data-model.md의 상태 기록.최초 IDㆍ상태 기록.직전 ID와 완료 상태를 함께 확정하고 등록ㆍ무변경ㆍ취소ㆍ실패ㆍ중단 정리 때 기존 ID를 보존함
+- [ ] T038 [US3] `src/Skyglow.CursorManager/Operations/CheckpointPolicy.cs`에서 data-model.md의 상태 기록.최초 IDㆍ상태 기록.직전 ID를 완료 상태와 함께 확정하고 첫 적용 중단 후 현재 유지 시 진행 중 작업.변경 전 ID를 최초로 보존함
 - [ ] T039 [US3] `src/Skyglow.CursorManager/Operations/ApplyScheme.cs`에서 승인 직후 등록과 파일을 재검사하고 활성 이름과 역할을 변경한 뒤 다시 읽기 성공과 전체 결과 일치를 검증함
-- [ ] T040 [US3] `src/Skyglow.CursorManager/Operations/RecoveryService.cs`에서 재실행 시 세대별 기록을 판별하고 현재 유지ㆍ보류ㆍ현재 상태 백업 후 작업 대상만 복구하는 절차를 구현함
+- [ ] T040 [US3] `src/Skyglow.CursorManager/Operations/RecoveryService.cs`에서 재실행 시 세대별 기록과 첫 적용 전 백업을 보호하고 현재 유지 확정ㆍ보류ㆍ현재 상태 백업 후 대상만 복구하는 절차를 구현함
 - [ ] T041 [US3] `src/Skyglow.CursorManager/Views/RecoveryView.xaml`에서 작업 전후 차이ㆍ미복구 항목ㆍ재시도ㆍ새 변경 잠금 상태를 표시하고 조회와 미리보기를 유지함
 - [ ] T042 [US3] `src/Skyglow.CursorManager/ViewModels/ApplyViewModel.cs`에서 적용과 복구 명령을 `src/Skyglow.CursorManager/Views/MainWindow.xaml` 및 `src/Skyglow.CursorManager/App.xaml.cs`에 연결해 대역에서 승인부터 재실행까지 검증함
 
@@ -116,33 +116,33 @@ description: "Skyglow Cursor Manager MVP 구현 작업"
 
 ### 시험
 
-- [ ] T043 [P] [US4] `tests/Skyglow.CursorManager.Tests/RestoreContractTests.cs`에서 기록 없음ㆍ두 시점 동일ㆍ현지 시각ㆍ역할 차이ㆍ사본 사용 예고ㆍ손상 안내ㆍ취소를 검증함
-- [ ] T044 [P] [US4] `tests/Skyglow.CursorManager.Tests/RestoreFlowTests.cs`에서 개인 원본 삭제ㆍ수정ㆍ빈 값ㆍ값 없음ㆍ등록 목록 보존ㆍ복원 후 직전 전환ㆍ복원 부분 실패를 시험함
-- [ ] T045 [P] [US4] `tests/Skyglow.CursorManager.Tests/CopyRetentionTests.cs`에서 활성ㆍ등록ㆍ두 시점ㆍ미완료 작업의 공유 사본과 참조 불명 사본을 보존하고 미사용 사본만 정리하는지 시험함
+- [ ] T043 [P] [US4] `tests/Skyglow.CursorManager.Tests/RestoreContractTests.cs`에서 기록 없음ㆍ최초만 존재ㆍ두 시점 동일ㆍ현지 시각ㆍ역할 차이ㆍ사본 사용 예고ㆍ손상 안내ㆍ취소를 검증함
+- [ ] T044 [P] [US4] `tests/Skyglow.CursorManager.Tests/RestoreFlowTests.cs`에서 첫 적용 중단 후 최초 복원ㆍ개인 원본 삭제ㆍ수정ㆍ빈 값ㆍ값 없음ㆍ등록 목록 보존ㆍ복원 후 직전 전환ㆍ복원 부분 실패를 시험함
+- [ ] T045 [P] [US4] `tests/Skyglow.CursorManager.Tests/CopyRetentionTests.cs`에서 공유ㆍ참조 불명 사본 보존과 정리 실패 후 다음 승인 작업 성공 시 미사용 사본만 재시도하는지 검증함
 
 ### 구현
 
 - [ ] T046 [US4] `src/Skyglow.CursorManager/Operations/RestoreSettings.cs`에서 대상 시점의 값 종류와 지정 여부를 복원하고 원본이 다르면 검증된 사본으로 연결한 뒤 결과와 직전 ID를 확인함
-- [ ] T047 [US4] `src/Skyglow.CursorManager/Storage/CopyCleanup.cs`에서 승인 범위 안에서 변경 성공 후 앱 생성 사본의 참조를 다시 조회하고 정리 실패와 설정 결과를 분리함
-- [ ] T048 [US4] `src/Skyglow.CursorManager/ViewModels/RestoreViewModel.cs`에서 두 후보와 현재 설정의 차이 및 사본 상태를 계산하고 공통 확인 창과 복원ㆍ정리 명령을 연결함
+- [ ] T047 [US4] `src/Skyglow.CursorManager/Storage/CopyCleanup.cs`에서 설정 성공과 정리 실패를 구분해 알리고 다음 승인 작업 성공 후 승인 범위에서 참조를 다시 확인해 미사용 사본 정리를 재시도하고 공통 `src/Skyglow.CursorManager/Operations/ChangeCoordinator.cs`에 연결함
+- [ ] T048 [US4] `src/Skyglow.CursorManager/ViewModels/RestoreViewModel.cs`에서 기록이 있는 후보와 현재 설정의 차이 및 사본 상태를 계산하고 공통 확인 창과 복원ㆍ정리 명령을 연결함
 - [ ] T049 [US4] `src/Skyglow.CursorManager/Views/RestoreView.xaml`에서 복원 선택 화면을 `src/Skyglow.CursorManager/Views/MainWindow.xaml`에 연결하고 재시작 후 두 후보의 독립 시험을 완료함
 
 ## Phase 7: Polish & Cross-Cutting Concerns — 실제 연동과 인수 검증
 
 대역 시험과 Windows 저장 형식 확인을 통과하기 전에는 실제 쓰기 경로를 열지 않음
 
-- [ ] T050 `src/Skyglow.CursorManager/Windows/SchemeRegistration.cs`에서 검증된 형식으로 현재 사용자 항목 하나만 추가하고 충돌과 부분 실패 시 이번 작업만 정리하도록 등록 경로를 연결함
-- [ ] T051 `specs/001-cursor-manager/quickstart.md`에서 승인된 격리 계정에서 각 후보를 따로 등록하고 기존 항목과 활성 커서 보존ㆍ등록 실패 복구ㆍ시험 환경 원복을 확인함(SC-003)
-- [ ] T052 `src/Skyglow.CursorManager/Windows/ActiveCursorSettings.cs`에서 승인된 활성 값만 쓰고 SPI_SETCURSORS 호출ㆍ17개 재조회ㆍ실패 시 원상복구와 다시 읽기를 적용 및 복원 명령에 연결함
-- [ ] T053 `src/Skyglow.CursorManager/App.xaml.cs`에서 일반 계정에서 검증된 어댑터만 연결하고 시작 시 미완료 감지와 종료 시 자원 해제를 확인함
-- [ ] T054 `specs/001-cursor-manager/quickstart.md`에서 승인된 격리 환경에서 실제 적용과 복원을 순서대로 검증하고 34개 역할 조합ㆍ취소ㆍ사본 복원ㆍ종료 후 유지와 원상복구 결과를 기록함(SC-001~006)
+- [ ] T050 `src/Skyglow.CursorManager/Windows/SchemeRegistration.cs`에서 사용자 항목 하나만 등록하고 실패 시 이번 작업만 정리하도록 구현한 뒤 `src/Skyglow.CursorManager/App.xaml.cs`에 등록만 연결하고 적용ㆍ복원은 잠금 상태로 유지함
+- [ ] T051 `specs/001-cursor-manager/quickstart.md`에서 승인된 격리 계정에서 적용ㆍ복원 잠금과 각 후보 단독 등록ㆍ기존 항목 및 활성 커서 보존ㆍ등록 실패 복구ㆍ원복을 확인함(SC-003)
+- [ ] T052 `src/Skyglow.CursorManager/Windows/ActiveCursorSettings.cs`에서 T051 통과 후 활성 값 쓰기ㆍSPI_SETCURSORS 호출ㆍ17개 재조회ㆍ외부 변경을 보호하는 롤백과 다시 읽기를 구현함
+- [ ] T053 `src/Skyglow.CursorManager/App.xaml.cs`에서 기존 등록 경로에 적용ㆍ복원 어댑터를 추가 연결하고 시작 시 미완료 감지와 종료 시 자원 해제를 확인함
+- [ ] T054 `specs/001-cursor-manager/quickstart.md`에서 승인된 격리 환경에서 34개 조합의 설정을 자동 대조하고 Windows 실제 동작을 역할별로 수동 확인하며 취소ㆍ사본 복원ㆍ종료 후 유지ㆍ원복 결과를 기록함(SC-001~006)
 - [ ] T055 [P] `src/Skyglow.CursorManager/Views/Accessibility.xaml`에서 밝은 화면과 어두운 화면의 대비ㆍ초점ㆍ선택 표시ㆍ동작 줄이기 스타일을 정의함
 - [ ] T056 [P] `tests/Skyglow.CursorManager.Tests/AccessibilityTests.cs`에서 키보드 순서ㆍ초점 복귀ㆍ화면 읽기 이름ㆍ배율 이동ㆍ자동 재생 금지의 회귀 시험을 작성함
 - [ ] T057 `src/Skyglow.CursorManager/Views/MainWindow.xaml`에서 공통 스타일과 스크롤ㆍ방향키ㆍ화면 읽기 안내를 전체 화면에 연결하고 배율 이동 후 위치와 초점을 검증함(FR-022~024)
 - [ ] T058 `specs/001-cursor-manager/quickstart.md`에서 승인된 환경에서 두 화면 모드와 100%ㆍ150% 배율 간 이동으로 네 흐름을 키보드로 완료하고 3종 수동 재생ㆍ정지를 확인함(SC-009~010)
-- [ ] T059 `specs/001-cursor-manager/quickstart.md`에서 Release에서 예열 후 목록과 미리보기를 각각 30회 측정하고 29번째 값이 2초ㆍ200ms 이내인지 환경과 함께 기록함
+- [ ] T059 `specs/001-cursor-manager/quickstart.md`에서 Release에서 예열 후 목록과 미리보기를 각각 30회 측정하고 29번째 값이 2초ㆍ200ms 이내인지 환경과 함께 기록함(SC-011)
 - [ ] T060 `specs/001-cursor-manager/quickstart.md`에서 승인된 사용성 시험에서 처음 쓰는 5명 중 4명 이상의 3분 내 완료와 개념 설명 성공 여부를 각각 기록함(SC-007~008)
-- [ ] T061 `Skyglow.slnx`에서 다른 위치에서 복원ㆍ빌드ㆍ전체 시험을 반복하고 `specs/001-cursor-manager/quickstart.md`에 FR-001~024ㆍSC-001~010별 결과와 미검증 항목을 구분함
+- [ ] T061 `Skyglow.slnx`에서 다른 위치에서 복원ㆍ빌드ㆍ전체 시험을 반복하고 `specs/001-cursor-manager/quickstart.md`에 FR-001~024ㆍSC-001~011별 결과와 미검증 항목을 구분함
 
 ## Dependencies & Execution Order
 
@@ -156,10 +156,12 @@ flowchart TD
     D --> E[5 적용과 중단 복구]
     E --> F[6 최초와 직전 복원]
     D --> G[Windows 저장 형식 확인]
-    G --> H[7 실제 등록 검증]
+    G --> H[T050 등록만 연결]
     F --> H
-    H --> I[실제 적용과 복원 검증]
-    I --> J[접근성과 성능 및 인수 판정]
+    H --> H1[T051 등록 및 원복 검증]
+    H1 --> I[T052~T053 적용과 복원 연결]
+    I --> I1[T054 실제 적용과 복원 검증]
+    I1 --> J[접근성과 성능 및 인수 판정]
 ```
 
 ### User Story Dependencies

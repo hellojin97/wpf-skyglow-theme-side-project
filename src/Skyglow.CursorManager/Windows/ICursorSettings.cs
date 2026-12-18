@@ -20,5 +20,5 @@ internal interface ICursorChanges : ICursorRegistration
 {
     RoleBinding ReadActiveValue(string key);
     void Replace(RoleBinding expected, RoleBinding next);
-    void Reload();
+    void Reload(RoleBinding? person);
 }

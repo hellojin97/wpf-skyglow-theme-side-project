@@ -135,7 +135,7 @@ description: "Skyglow Cursor Manager MVP 구현 작업"
 - [X] T051 `specs/001-cursor-manager/quickstart.md`에서 승인된 격리 계정에서 적용ㆍ복원 잠금과 각 후보 단독 등록ㆍ기존 항목 및 활성 커서 보존ㆍ등록 실패 복구ㆍ원복을 확인함(SC-003)
 - [X] T052 `src/Skyglow.CursorManager/Windows/ActiveCursorSettings.cs`에서 T051 통과 후 활성 값 쓰기ㆍSPI_SETCURSORS 호출ㆍ17개 재조회ㆍ외부 변경을 보호하는 롤백과 다시 읽기를 구현함
 - [X] T053 `src/Skyglow.CursorManager/App.xaml.cs`에서 기존 등록 경로에 적용ㆍ복원 어댑터를 추가 연결하고 시작 시 미완료 감지와 종료 시 자원 해제를 확인함
-- [ ] T054 `specs/001-cursor-manager/quickstart.md`에서 승인된 격리 환경에서 34개 조합의 설정을 자동 대조하고 Windows 실제 동작을 역할별로 수동 확인하며 취소ㆍ사본 복원ㆍ종료 후 유지ㆍ원복 결과를 기록함(SC-001~006)
+- [X] T054 `specs/001-cursor-manager/quickstart.md`에서 승인된 격리 환경에서 34개 조합의 설정을 자동 대조하고 Windows 실제 동작을 역할별로 수동 확인하며 취소ㆍ사본 복원ㆍ종료 후 유지ㆍ원복 결과를 기록함(SC-001~006)
 - [ ] T055 [P] `src/Skyglow.CursorManager/Views/Accessibility.xaml`에서 밝은 화면과 어두운 화면의 대비ㆍ초점ㆍ선택 표시ㆍ동작 줄이기 스타일을 정의함
 - [ ] T056 [P] `tests/Skyglow.CursorManager.Tests/AccessibilityTests.cs`에서 키보드 순서ㆍ초점 복귀ㆍ화면 읽기 이름ㆍ배율 이동ㆍ자동 재생 금지의 회귀 시험을 작성함
 - [ ] T057 `src/Skyglow.CursorManager/Views/MainWindow.xaml`에서 공통 스타일과 스크롤ㆍ방향키ㆍ화면 읽기 안내를 전체 화면에 연결하고 배율 이동 후 위치와 초점을 검증함(FR-022~024)

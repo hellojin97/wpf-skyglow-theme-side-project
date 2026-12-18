@@ -86,8 +86,10 @@ public sealed class FakeCursorSettings : ICursorSettings, ICursorChanges
     }
 
     public Action? AfterReload { get; set; }
-    public void Reload()
+    public List<RoleBinding?> PersonTargets { get; } = [];
+    public void Reload(RoleBinding? person)
     {
+        PersonTargets.Add(person);
         Attempt("Reload");
         Reloads++;
         AfterReload?.Invoke();

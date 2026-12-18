@@ -87,7 +87,7 @@ internal sealed class RecoveryService(ICursorSettings reader, UserStore store, O
                 if (writer.ReadActiveValue(item.Key) != next)
                     throw new IOException("복구 확인 실패");
             }
-            writer.Reload();
+            writer.Reload(Targets.Any(t => t.Key == "Person") ? ApplyScheme.Value(desired,"Person") : null);
             var actual = reader.Read();
             if (!ApplyScheme.Values(actual.Active).SequenceEqual(ApplyScheme.Values(desired)) ||
                 RegisterScheme.Fingerprint(actual with { Active = current.Active }) != RegisterScheme.Fingerprint(current))
@@ -114,7 +114,8 @@ internal sealed class RecoveryService(ICursorSettings reader, UserStore store, O
             }
             try
             {
-                writer.Reload();
+                var person = attempted.FirstOrDefault(t => t.Old.Key == "Person").Old;
+                writer.Reload(person == null ? null : snapshots.Resolve(person));
                 var reloaded = reader.Read().Active;
                 foreach (var (old,_) in attempted)
                     if (ApplyScheme.Value(reloaded,old.Key) != snapshots.Resolve(old) && !unresolved.Contains(old.Key))

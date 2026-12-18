@@ -38,6 +38,12 @@ public static class PreviewRenderer
             throw new InvalidDataException(asset.File);
         var cursor = LoadImageW(0,path,2,size,size,0x10); // IMAGE_CURSOR, LR_LOADFROMFILE
         if (cursor == 0) throw new Win32Exception();
+        try { return RenderFrames(cursor,size,asset.Frames); }
+        finally { DestroyCursor(cursor); }
+    }
+
+    internal static IReadOnlyList<BitmapSource> RenderFrames(nint cursor,int size,int frames)
+    {
         nint dc=0, bitmap=0, previous=0;
         try
         {
@@ -50,7 +56,7 @@ public static class PreviewRenderer
             if (previous == 0 || previous == -1) throw new Win32Exception();
             var result = new List<BitmapSource>();
             var clear = new byte[size*size*4];
-            for(int i=0;i<asset.Frames;i++)
+            for(int i=0;i<frames;i++)
             {
                 Marshal.Copy(clear,0,bits,clear.Length);
                 if (!DrawIconEx(dc,0,0,cursor,size,size,i,0,3)) throw new Win32Exception();
@@ -66,7 +72,6 @@ public static class PreviewRenderer
             if (previous != 0 && previous != -1) SelectObject(dc,previous);
             if (bitmap != 0) DeleteObject(bitmap);
             if (dc != 0) DeleteDC(dc);
-            DestroyCursor(cursor);
         }
     }
 }

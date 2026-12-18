@@ -122,6 +122,46 @@ public sealed class ActiveCursorTests : ApplyFixture
     }
 
     [Fact]
+    public void MatchingPersonNeedsNoReplacement()
+    {
+        PersonCursor.Correct(() => true,() => throw new IOException(),() => throw new IOException());
+    }
+
+    [Fact]
+    public void ChangedPersonIsNeverOverwritten()
+    {
+        bool replaced = false;
+        Assert.Throws<IOException>(() => PersonCursor.Correct(() => false,() => false,() => replaced = true));
+        Assert.False(replaced);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void PersonCorrectionIsVerifiedOnce(bool effective)
+    {
+        int writes = 0, reads = 0;
+        void Run() => PersonCursor.Correct(() => ++reads == 2 && effective,() => true,() => writes++);
+        if (effective) Run();
+        else Assert.Throws<IOException>(Run);
+        Assert.Equal(1,writes);
+        Assert.Equal(2,reads);
+    }
+
+    [Fact]
+    public async Task FailedPersonVerificationReloadsTheOriginalRole()
+    {
+        var original = fake.State.Active.Roles.Last();
+        fake.AfterReload = () => { fake.AfterReload = null; throw new IOException(); };
+        var dialog = Review();
+        await dialog.ConfirmAsync();
+        Assert.False(dialog.Succeeded);
+        Assert.Equal(new[] { fake.State.Registered[0].Roles.Last(),original },fake.PersonTargets);
+        Assert.Equal(original,fake.State.Active.Roles.Last());
+        Assert.Null(Journal.Read().Pending);
+    }
+
+    [Fact]
     public void NativeConversionPreservesAbsenceAndRejectsUnrelatedValues()
     {
         Assert.Null(ActiveCursorSettings.Encode(new("Arrow",null,null)));

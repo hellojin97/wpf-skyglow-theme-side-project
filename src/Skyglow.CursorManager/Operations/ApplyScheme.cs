@@ -94,7 +94,7 @@ internal sealed class ActiveChange(ICursorSettings reader, UserStore store, Curs
 
         void VerifyResult()
         {
-            writer.Reload();
+            writer.Reload(Value(target,"Person"));
             verifyFiles();
             var actual = reader.Read();
             if (!Values(actual.Active).SequenceEqual(Values(target)) ||
@@ -104,7 +104,7 @@ internal sealed class ActiveChange(ICursorSettings reader, UserStore store, Curs
 
         void VerifyRollback()
         {
-            writer.Reload();
+            writer.Reload(steps.Any(s => s.Item.Key == "Person") ? snapshots.Resolve(Value(approved.Active,"Person")) : null);
             var active = reader.Read().Active;
             foreach (var step in steps)
             {

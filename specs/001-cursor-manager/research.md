@@ -24,7 +24,12 @@
 - 등록만 할 때는 다시 읽기를 호출하지 않음
 - 호출 성공과 17개 값ㆍ파일 내용 재조회가 모두 일치해야 적용 성공으로 판정함
 - [GetCursorInfo](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getcursorinfo)는 현재 포인터 하나만 관찰하므로 전체 화면 결과는 역할별로 별도 확인함
-- **대안** [SetSystemCursor](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setsystemcursor)는 개별 커서 교체 방식이라 영속 구성표 관리에서 제외함
+- **결정** 승인된 사람 선택(Person)의 정적 커서 파일과 Windows 공유 커서([IDC_PERSON](https://learn.microsoft.com/en-us/windows/win32/menurc/about-cursors))의 표시 픽셀을 다시 읽기 후 비교함
+- 불일치할 때만 승인한 경로ㆍ값 종류ㆍ파일 해시를 재확인하고 [SetSystemCursor](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setsystemcursor)로 해당 세션의 사람 선택을 보정함
+- 공유 핸들을 보존하고 별도로 불러온 커서 핸들만 Windows에 전달함
+- 보정 호출 실패 또는 재비교 불일치 시 기존 롤백ㆍ복구 절차를 따름
+- **근거** Windows 11 빌드 26300에서 17개 값과 파일이 일치해도 다시 읽기 직후 사람 선택만 기본 모양으로 관찰됨
+- **대안** 개별 커서 교체만으로 영구 설정을 관리하거나 상주 프로세스로 재적용하는 방식은 제외함
 
 ## 미리보기와 화면 배율
 

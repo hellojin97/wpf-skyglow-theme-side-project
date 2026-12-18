@@ -47,11 +47,12 @@ internal sealed class ActiveCursorSettings : ICursorSettings, ICursorChanges
         });
     }
 
-    void ICursorChanges.Reload()
+    void ICursorChanges.Reload(RoleBinding? person)
     {
         const uint SPI_SETCURSORS = 0x0057;
         if (!SystemParametersInfoW(SPI_SETCURSORS,0,0,0))
             throw new IOException($"Windows 커서 다시 읽기 실패 ({Marshal.GetLastWin32Error()})");
+        if (person != null) PersonCursor.Ensure(person);
     }
 
     [DllImport("user32.dll",ExactSpelling=true,SetLastError=true)]
